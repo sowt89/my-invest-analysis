@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "as_of": "2026-11-21",
+  "as_of": "2026-12-21",
   "timezone": "Asia/Seoul",
-  "scheduled_at": "2026-11-21T15:17:00+09:00",
-  "filing_cutoff": "2026-11-20",
+  "scheduled_at": "2026-12-21T15:17:00+09:00",
+  "filing_cutoff": "2026-12-20",
   "transaction_timezone": "America/New_York",
-  "window_start": "2026-10-21",
-  "lookback_start": "2026-05-21",
-  "generated_at": "2026-11-21T14:43:03.967005+00:00",
+  "window_start": "2026-11-21",
+  "lookback_start": "2026-06-21",
+  "generated_at": "2026-12-21T15:24:08.048481+00:00",
   "universe": {
     "label": "나스닥100 전체",
     "source": "https://github.com/jmccarrell/n100tickers",
-    "as_of": "2026-11-20",
+    "as_of": "2026-12-20",
     "tickers": [
       "AAPL",
       "ABNB",
@@ -120,8 +120,8 @@
   "coverage": {
     "complete": true,
     "errors": [],
-    "bulk_filing_count": 2493,
-    "xml_count": 853,
+    "bulk_filing_count": 1665,
+    "xml_count": 1460,
     "sources": [
       "https://www.sec.gov/files/datastandardsinnovation/data/insider-transactions-data-sets/2026q2_form345.zip",
       "https://www.sec.gov/files/datastandardsinnovation/data/insider-transactions-data-sets/2026q3_form345.zip"
@@ -130,10 +130,212 @@
   },
   "companies": [
     {
+      "ticker": "MELI",
+      "name": "MERCADOLIBRE INC",
+      "active": true,
+      "value": 5027851.48,
+      "six_month_value": 5027851.48,
+      "dates": [
+        "2026-12-08"
+      ],
+      "month_count": 1,
+      "day_count": 1,
+      "current_day_count": 1,
+      "buyer_count": 1,
+      "buyers": [
+        {
+          "cik": "0001912731",
+          "name": "Sanders Richard A",
+          "role": "이사"
+        }
+      ],
+      "same_buyer_repeat": false,
+      "pattern": "단일 매수일",
+      "transactions": [
+        {
+          "date": "2026-12-08",
+          "security": "Common Stock",
+          "shares": 3152.0,
+          "price": 1437.05,
+          "value": 4529581.6,
+          "holding": "D",
+          "ownership": "",
+          "post_shares": "3660",
+          "notes": [
+            "Represents 94 shares of restricted stock, subject to forfeiture and transfer restrictions until the next annual meeting of the shareholders of MercadoLibre, Inc. following the transaction date (the \"Restricted Stock\") and 3,566 shares of common stock."
+          ],
+          "flags": [],
+          "ticker": "MELI",
+          "name": "MERCADOLIBRE INC",
+          "owners": [
+            {
+              "cik": "0001912731",
+              "name": "Sanders Richard A",
+              "role": "이사"
+            }
+          ],
+          "filed": "2026-12-10",
+          "accession": "0001628280-26-078478",
+          "url": "https://www.sec.gov/Archives/edgar/data/1912731/000162828026078478/wk-form4_1796945432.xml"
+        },
+        {
+          "date": "2026-12-08",
+          "security": "Common Stock",
+          "shares": 348.0,
+          "price": 1431.81,
+          "value": 498269.88,
+          "holding": "D",
+          "ownership": "",
+          "post_shares": "4008",
+          "notes": [
+            "Represents 94 shares of Restricted Stock and 3,914 shares of common stock."
+          ],
+          "flags": [],
+          "ticker": "MELI",
+          "name": "MERCADOLIBRE INC",
+          "owners": [
+            {
+              "cik": "0001912731",
+              "name": "Sanders Richard A",
+              "role": "이사"
+            }
+          ],
+          "filed": "2026-12-10",
+          "accession": "0001628280-26-078478",
+          "url": "https://www.sec.gov/Archives/edgar/data/1912731/000162828026078478/wk-form4_1796945432.xml"
+        }
+      ]
+    },
+    {
+      "ticker": "KDP",
+      "name": "Keurig Dr Pepper Inc.",
+      "active": true,
+      "value": 323300.0,
+      "six_month_value": 573547.46,
+      "dates": [
+        "2026-08-25",
+        "2026-12-15"
+      ],
+      "month_count": 2,
+      "day_count": 2,
+      "current_day_count": 1,
+      "buyer_count": 1,
+      "buyers": [
+        {
+          "cik": "0001531376",
+          "name": "Newlands William A",
+          "role": "이사"
+        }
+      ],
+      "same_buyer_repeat": false,
+      "pattern": "여러 달 반복",
+      "transactions": [
+        {
+          "date": "2026-12-15",
+          "security": "Common Stock",
+          "shares": 10000.0,
+          "price": 32.33,
+          "value": 323300.0,
+          "holding": "D",
+          "ownership": "",
+          "post_shares": "10000",
+          "notes": [],
+          "flags": [],
+          "ticker": "KDP",
+          "name": "Keurig Dr Pepper Inc.",
+          "owners": [
+            {
+              "cik": "0001531376",
+              "name": "Newlands William A",
+              "role": "이사"
+            }
+          ],
+          "filed": "2026-12-16",
+          "accession": "0001531376-26-000015",
+          "url": "https://www.sec.gov/Archives/edgar/data/1531376/000153137626000015/wk-form4_1797460233.xml"
+        },
+        {
+          "date": "2026-08-25",
+          "security": "Common Stock",
+          "shares": 7862.0,
+          "price": 31.83,
+          "value": 250247.46,
+          "holding": "D",
+          "ownership": "",
+          "post_shares": "7862",
+          "notes": [
+            "The price represents the weighted average purchase price of the shares that were purchased in multiple transactions at prices ranging from $31.83 to $31.84. The reporting person undertakes to provide to the Company, any security holder of the Company or the SEC, upon request, full information regarding the number of shares purchased at each separate price."
+          ],
+          "flags": [],
+          "ticker": "KDP",
+          "name": "Keurig Dr Pepper Inc.",
+          "owners": [
+            {
+              "cik": "0001741576",
+              "name": "Alt Aaron E",
+              "role": "이사"
+            }
+          ],
+          "filed": "2026-08-27",
+          "accession": "0001741576-26-000008",
+          "url": "https://www.sec.gov/Archives/edgar/data/1418135/000174157626000008/wk-form4_1787868046.xml"
+        }
+      ]
+    },
+    {
+      "ticker": "CPRT",
+      "name": "COPART INC",
+      "active": true,
+      "value": 39599.0,
+      "six_month_value": 39599.0,
+      "dates": [
+        "2026-12-04"
+      ],
+      "month_count": 1,
+      "day_count": 1,
+      "current_day_count": 1,
+      "buyer_count": 1,
+      "buyers": [
+        {
+          "cik": "0002150391",
+          "name": "Berger David Joel",
+          "role": "이사"
+        }
+      ],
+      "same_buyer_repeat": false,
+      "pattern": "단일 매수일",
+      "transactions": [
+        {
+          "date": "2026-12-04",
+          "security": "Common Stock",
+          "shares": 1400.0,
+          "price": 28.285,
+          "value": 39599.0,
+          "holding": "D",
+          "ownership": "",
+          "post_shares": "1400",
+          "notes": [],
+          "flags": [],
+          "ticker": "CPRT",
+          "name": "COPART INC",
+          "owners": [
+            {
+              "cik": "0002150391",
+              "name": "Berger David Joel",
+              "role": "이사"
+            }
+          ],
+          "filed": "2026-12-09",
+          "accession": "0001193125-26-492261",
+          "url": "https://www.sec.gov/Archives/edgar/data/2150391/000119312526492261/ownership.xml"
+        }
+      ]
+    },
+    {
       "ticker": "ALNY",
       "name": "ALNYLAM PHARMACEUTICALS, INC.",
-      "active": true,
-      "value": 543126.2,
+      "active": false,
+      "value": 0,
       "six_month_value": 543126.2,
       "dates": [
         "2026-11-09",
@@ -141,22 +343,11 @@
       ],
       "month_count": 1,
       "day_count": 2,
-      "current_day_count": 2,
-      "buyer_count": 2,
-      "buyers": [
-        {
-          "cik": "0001438226",
-          "name": "SCHULMAN AMY W",
-          "role": "이사"
-        },
-        {
-          "cik": "0001661908",
-          "name": "Sigal Charles Elliott",
-          "role": "이사"
-        }
-      ],
+      "current_day_count": 0,
+      "buyer_count": 0,
+      "buyers": [],
       "same_buyer_repeat": false,
-      "pattern": "단기 반복",
+      "pattern": "최근 매수 없음",
       "transactions": [
         {
           "date": "2026-11-10",
@@ -213,25 +404,19 @@
     {
       "ticker": "BKR",
       "name": "Baker Hughes Co",
-      "active": true,
-      "value": 531000.0,
+      "active": false,
+      "value": 0,
       "six_month_value": 531000.0,
       "dates": [
         "2026-11-03"
       ],
       "month_count": 1,
       "day_count": 1,
-      "current_day_count": 1,
-      "buyer_count": 1,
-      "buyers": [
-        {
-          "cik": "0001232377",
-          "name": "RICE JOHN G",
-          "role": "이사"
-        }
-      ],
+      "current_day_count": 0,
+      "buyer_count": 0,
+      "buyers": [],
       "same_buyer_repeat": false,
-      "pattern": "단일 매수일",
+      "pattern": "최근 매수 없음",
       "transactions": [
         {
           "date": "2026-11-03",
@@ -256,178 +441,6 @@
           "filed": "2026-11-05",
           "accession": "0001232377-26-000016",
           "url": "https://www.sec.gov/Archives/edgar/data/1232377/000123237726000016/wk-form4_1793912993.xml"
-        }
-      ]
-    },
-    {
-      "ticker": "ADSK",
-      "name": "Autodesk, Inc.",
-      "active": false,
-      "value": 0,
-      "six_month_value": 1786772.94,
-      "dates": [
-        "2026-05-29",
-        "2026-06-15",
-        "2026-06-16"
-      ],
-      "month_count": 2,
-      "day_count": 3,
-      "current_day_count": 0,
-      "buyer_count": 0,
-      "buyers": [],
-      "same_buyer_repeat": false,
-      "pattern": "최근 매수 없음",
-      "transactions": [
-        {
-          "date": "2026-06-16",
-          "security": "Common Stock",
-          "shares": 2460.0,
-          "price": 202.66,
-          "value": 498543.6,
-          "holding": "D",
-          "ownership": "",
-          "post_shares": "202963",
-          "notes": [
-            "The total securities beneficially owned includes 85,344 shares of unvested Restricted Stock Units."
-          ],
-          "flags": [],
-          "ticker": "ADSK",
-          "name": "Autodesk, Inc.",
-          "owners": [
-            {
-              "cik": "0001661768",
-              "name": "Anagnost Andrew",
-              "role": "이사 · President and CEO"
-            }
-          ],
-          "filed": "2026-06-17",
-          "accession": "0001661768-26-000004",
-          "url": "https://www.sec.gov/Archives/edgar/data/769397/000166176826000004/wk-form4_1781726703.xml"
-        },
-        {
-          "date": "2026-06-15",
-          "security": "Common Stock",
-          "shares": 2500.0,
-          "price": 197.67,
-          "value": 494175.0,
-          "holding": "D",
-          "ownership": "",
-          "post_shares": "50993",
-          "notes": [
-            "The total securities beneficially owned includes 29,317 shares of unvested Restricted Stock Units."
-          ],
-          "flags": [],
-          "ticker": "ADSK",
-          "name": "Autodesk, Inc.",
-          "owners": [
-            {
-              "cik": "0001662734",
-              "name": "Moorjani Janesh",
-              "role": "EVP, Chief Financial Officer"
-            }
-          ],
-          "filed": "2026-06-15",
-          "accession": "0001662734-26-000006",
-          "url": "https://www.sec.gov/Archives/edgar/data/769397/000166273426000006/wk-form4_1781563272.xml"
-        },
-        {
-          "date": "2026-05-29",
-          "security": "Common Stock",
-          "shares": 696.0,
-          "price": 230.48,
-          "value": 160414.08,
-          "holding": "D",
-          "ownership": "",
-          "post_shares": "23778",
-          "notes": [
-            "Shares were purchased in various amounts from $229.77 to $230.76 inclusive. The price listed here reflects the average weighted price. The Reporting Person undertakes to provide to the Issuer, any security holder of the Issuer, or the staff of the Securities and Exchange Commission, upon request, full information regarding the number of shares purchased at each separate price within the range set forth in this footnote.",
-            "The total securities beneficially owned includes 1,455 shares of unvested Restricted Stock Units."
-          ],
-          "flags": [],
-          "ticker": "ADSK",
-          "name": "Autodesk, Inc.",
-          "owners": [
-            {
-              "cik": "0001415529",
-              "name": "Smith Stacy J",
-              "role": "이사"
-            }
-          ],
-          "filed": "2026-05-29",
-          "accession": "0000769397-26-000046",
-          "url": "https://www.sec.gov/Archives/edgar/data/769397/000076939726000046/wk-form4_1780097667.xml"
-        },
-        {
-          "date": "2026-05-29",
-          "security": "Common Stock",
-          "shares": 2739.0,
-          "price": 231.34,
-          "value": 633640.26,
-          "holding": "D",
-          "ownership": "",
-          "post_shares": "26517",
-          "notes": [
-            "The total securities beneficially owned includes 1,455 shares of unvested Restricted Stock Units.",
-            "Shares were purchased in various amounts from $230.79 to $231.62 inclusive. The price listed here reflects the average weighted price. The Reporting Person undertakes to provide to the Issuer, any security holder of the Issuer, or the staff of the Securities and Exchange Commission, upon request, full information regarding the number of shares purchased at each separate price within the range set forth in this footnote."
-          ],
-          "flags": [],
-          "ticker": "ADSK",
-          "name": "Autodesk, Inc.",
-          "owners": [
-            {
-              "cik": "0001415529",
-              "name": "Smith Stacy J",
-              "role": "이사"
-            }
-          ],
-          "filed": "2026-05-29",
-          "accession": "0000769397-26-000046",
-          "url": "https://www.sec.gov/Archives/edgar/data/769397/000076939726000046/wk-form4_1780097667.xml"
-        }
-      ]
-    },
-    {
-      "ticker": "AVGO",
-      "name": "Broadcom Inc.",
-      "active": false,
-      "value": 0,
-      "six_month_value": 373570.0,
-      "dates": [
-        "2026-06-11"
-      ],
-      "month_count": 1,
-      "day_count": 1,
-      "current_day_count": 0,
-      "buyer_count": 0,
-      "buyers": [],
-      "same_buyer_repeat": false,
-      "pattern": "최근 매수 없음",
-      "transactions": [
-        {
-          "date": "2026-06-11",
-          "security": "Common Stock, $0.001 par value",
-          "shares": 1000.0,
-          "price": 373.57,
-          "value": 373570.0,
-          "holding": "D",
-          "ownership": "",
-          "post_shares": "38466",
-          "notes": [
-            "Includes 864 restricted stock units."
-          ],
-          "flags": [],
-          "ticker": "AVGO",
-          "name": "Broadcom Inc.",
-          "owners": [
-            {
-              "cik": "0001432602",
-              "name": "You Harry L.",
-              "role": "이사"
-            }
-          ],
-          "filed": "2026-06-15",
-          "accession": "0001730168-26-000056",
-          "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000056/wk-form4_1781557916.xml"
         }
       ]
     },
@@ -473,49 +486,6 @@
           "filed": "2026-08-13",
           "accession": "0000905148-26-003642",
           "url": "https://www.sec.gov/Archives/edgar/data/1868275/000090514826003642/form4.xml"
-        }
-      ]
-    },
-    {
-      "ticker": "GEHC",
-      "name": "GE HealthCare Technologies Inc.",
-      "active": false,
-      "value": 0,
-      "six_month_value": 641800.0,
-      "dates": [
-        "2026-05-22"
-      ],
-      "month_count": 1,
-      "day_count": 1,
-      "current_day_count": 0,
-      "buyer_count": 0,
-      "buyers": [],
-      "same_buyer_repeat": false,
-      "pattern": "최근 매수 없음",
-      "transactions": [
-        {
-          "date": "2026-05-22",
-          "security": "Common Stock, par value $0.01 per share",
-          "shares": 10000.0,
-          "price": 64.18,
-          "value": 641800.0,
-          "holding": "D",
-          "ownership": "",
-          "post_shares": "14363",
-          "notes": [],
-          "flags": [],
-          "ticker": "GEHC",
-          "name": "GE HealthCare Technologies Inc.",
-          "owners": [
-            {
-              "cik": "0001519419",
-              "name": "Lobo Kevin",
-              "role": "이사"
-            }
-          ],
-          "filed": "2026-05-26",
-          "accession": "0001519419-26-000011",
-          "url": "https://www.sec.gov/Archives/edgar/data/1932393/000151941926000011/wk-form4_1779835492.xml"
         }
       ]
     },
@@ -606,119 +576,6 @@
       ]
     },
     {
-      "ticker": "INTU",
-      "name": "INTUIT INC.",
-      "active": false,
-      "value": 0,
-      "six_month_value": 541665.12,
-      "dates": [
-        "2026-05-22",
-        "2026-05-26"
-      ],
-      "month_count": 1,
-      "day_count": 2,
-      "current_day_count": 0,
-      "buyer_count": 0,
-      "buyers": [],
-      "same_buyer_repeat": false,
-      "pattern": "최근 매수 없음",
-      "transactions": [
-        {
-          "date": "2026-05-26",
-          "security": "Common Stock",
-          "shares": 500.0,
-          "price": 309.715,
-          "value": 154857.5,
-          "holding": "D",
-          "ownership": "",
-          "post_shares": "1750",
-          "notes": [],
-          "flags": [],
-          "ticker": "INTU",
-          "name": "INTUIT INC.",
-          "owners": [
-            {
-              "cik": "0001209832",
-              "name": "PRABHU VASANT M",
-              "role": "이사"
-            }
-          ],
-          "filed": "2026-05-26",
-          "accession": "0001628280-26-038218",
-          "url": "https://www.sec.gov/Archives/edgar/data/896878/000162828026038218/wk-form4_1779830291.xml"
-        },
-        {
-          "date": "2026-05-22",
-          "security": "Common Stock",
-          "shares": 1250.0,
-          "price": 309.4461,
-          "value": 386807.62,
-          "holding": "D",
-          "ownership": "",
-          "post_shares": "1250",
-          "notes": [],
-          "flags": [],
-          "ticker": "INTU",
-          "name": "INTUIT INC.",
-          "owners": [
-            {
-              "cik": "0001209832",
-              "name": "PRABHU VASANT M",
-              "role": "이사"
-            }
-          ],
-          "filed": "2026-05-26",
-          "accession": "0001628280-26-038218",
-          "url": "https://www.sec.gov/Archives/edgar/data/896878/000162828026038218/wk-form4_1779830291.xml"
-        }
-      ]
-    },
-    {
-      "ticker": "KDP",
-      "name": "Keurig Dr Pepper Inc.",
-      "active": false,
-      "value": 0,
-      "six_month_value": 250247.46,
-      "dates": [
-        "2026-08-25"
-      ],
-      "month_count": 1,
-      "day_count": 1,
-      "current_day_count": 0,
-      "buyer_count": 0,
-      "buyers": [],
-      "same_buyer_repeat": false,
-      "pattern": "최근 매수 없음",
-      "transactions": [
-        {
-          "date": "2026-08-25",
-          "security": "Common Stock",
-          "shares": 7862.0,
-          "price": 31.83,
-          "value": 250247.46,
-          "holding": "D",
-          "ownership": "",
-          "post_shares": "7862",
-          "notes": [
-            "The price represents the weighted average purchase price of the shares that were purchased in multiple transactions at prices ranging from $31.83 to $31.84. The reporting person undertakes to provide to the Company, any security holder of the Company or the SEC, upon request, full information regarding the number of shares purchased at each separate price."
-          ],
-          "flags": [],
-          "ticker": "KDP",
-          "name": "Keurig Dr Pepper Inc.",
-          "owners": [
-            {
-              "cik": "0001741576",
-              "name": "Alt Aaron E",
-              "role": "이사"
-            }
-          ],
-          "filed": "2026-08-27",
-          "accession": "0001741576-26-000008",
-          "url": "https://www.sec.gov/Archives/edgar/data/1418135/000174157626000008/wk-form4_1787868046.xml"
-        }
-      ]
-    },
-    {
       "ticker": "LIN",
       "name": "LINDE PLC",
       "active": false,
@@ -758,49 +615,6 @@
           "filed": "2026-08-19",
           "accession": "0001628280-26-057911",
           "url": "https://www.sec.gov/Archives/edgar/data/1707925/000162828026057911/wk-form4_1787166202.xml"
-        }
-      ]
-    },
-    {
-      "ticker": "MELI",
-      "name": "MERCADOLIBRE INC",
-      "active": false,
-      "value": 0,
-      "six_month_value": 199999.84,
-      "dates": [
-        "2026-06-11"
-      ],
-      "month_count": 1,
-      "day_count": 1,
-      "current_day_count": 0,
-      "buyer_count": 0,
-      "buyers": [],
-      "same_buyer_repeat": false,
-      "pattern": "최근 매수 없음",
-      "transactions": [
-        {
-          "date": "2026-06-11",
-          "security": "Common Stock",
-          "shares": 124.64,
-          "price": 1604.62,
-          "value": 199999.84,
-          "holding": "D",
-          "ownership": "",
-          "post_shares": "236.64",
-          "notes": [],
-          "flags": [],
-          "ticker": "MELI",
-          "name": "MERCADOLIBRE INC",
-          "owners": [
-            {
-              "cik": "0001442514",
-              "name": "Melamud Marcelo",
-              "role": "SVP - Chief Accounting Officer"
-            }
-          ],
-          "filed": "2026-06-15",
-          "accession": "0001628280-26-043342",
-          "url": "https://www.sec.gov/Archives/edgar/data/1099590/000162828026043342/wk-form4_1781562375.xml"
         }
       ]
     },
@@ -930,64 +744,6 @@
     }
   ],
   "review": [
-    {
-      "date": "2026-05-22",
-      "security": "Common Stock",
-      "shares": 95.0,
-      "price": 1655.01,
-      "value": 157225.95,
-      "holding": "D",
-      "ownership": "",
-      "post_shares": "4850",
-      "notes": [
-        "The price reported in Column 4 is a weighted average price. These shares of common stock of MercadoLibre, Inc. (the \"Company\" and such shares, \"Common Stock\") were sold in multiple transactions at prices ranging from $1,654.74 to $1,655.60, inclusive. The reporting person undertakes to provide to the Company, any security holder of the Company, or the staff of the Securities and Exchange Commission, upon request, full information regarding the number of shares of Common Stock sold at each separate price within the ranges set forth in footnotes (1) and (3) to this Form 4.",
-        "Represents 64 shares of Common Stock, subject to forfeiture and transfer restrictions until the next annual meeting of the shareholders of the Company (the \"Restricted Stock\") and 4,786  shares of Common Stock."
-      ],
-      "flags": [
-        "P 코드와 매도 관련 각주 대조 필요"
-      ],
-      "ticker": "MELI",
-      "name": "MERCADOLIBRE INC",
-      "owners": [
-        {
-          "cik": "0001703893",
-          "name": "Aguzin Alejandro Nicolas",
-          "role": "이사"
-        }
-      ],
-      "filed": "2026-05-26",
-      "accession": "0001628280-26-038297",
-      "url": "https://www.sec.gov/Archives/edgar/data/1099590/000162828026038297/wk-form4_1779838769.xml"
-    },
-    {
-      "date": "2026-05-22",
-      "security": "Common Stock",
-      "shares": 505.0,
-      "price": 1656.1,
-      "value": 836330.5,
-      "holding": "D",
-      "ownership": "",
-      "post_shares": "5355",
-      "notes": [
-        "The price reported in Column 4 is a weighted average price. These shares of Common Stock were sold in multiple transactions at prices ranging from $1,656.02 to $1,656.20, inclusive.",
-        "Represents 64 shares of Restricted Stock and 5,291 shares of Common Stock."
-      ],
-      "flags": [
-        "P 코드와 매도 관련 각주 대조 필요"
-      ],
-      "ticker": "MELI",
-      "name": "MERCADOLIBRE INC",
-      "owners": [
-        {
-          "cik": "0001703893",
-          "name": "Aguzin Alejandro Nicolas",
-          "role": "이사"
-        }
-      ],
-      "filed": "2026-05-26",
-      "accession": "0001628280-26-038297",
-      "url": "https://www.sec.gov/Archives/edgar/data/1099590/000162828026038297/wk-form4_1779838769.xml"
-    },
     {
       "date": "2026-06-23",
       "security": "Common Stock",
@@ -1380,6 +1136,96 @@
       "filed": "2026-11-04",
       "accession": "0000050863-26-000195",
       "url": "https://www.sec.gov/Archives/edgar/data/1008463/000005086326000195/form4.xml"
+    },
+    {
+      "date": "2026-11-20",
+      "security": "Class A Common Stock",
+      "shares": 213437.0,
+      "price": 142.9122,
+      "value": 30502751.23,
+      "holding": "I",
+      "ownership": "See Footnote",
+      "post_shares": "213437",
+      "notes": [
+        "The purchases reported on this Form 4 were effected pursuant to a preexisting Rule 10b5-1 trading plan adopted by the holder on August 19, 2026.",
+        "This transaction was executed in multiple trades at prices ranging from $142.29 to $143.285.  The price above reflects the weighted average purchase price.  The Reporting Person undertakes to provide, upon request by the staff of the Securities and Exchange Commission, the Issuer or a security holder of the Issuer, full information regarding the number of shares purchased at each separate sale price.",
+        "These shares are held of record by PLTR Holdings II LLC, of which the Reporting Person is the sole beneficial owner.  The Reporting Person has beneficial ownership over the securities held by PLTR Holdings II LLC."
+      ],
+      "flags": [
+        "P 코드와 매도 관련 각주 대조 필요"
+      ],
+      "ticker": "PLTR",
+      "name": "Palantir Technologies Inc.",
+      "owners": [
+        {
+          "cik": "0001211060",
+          "name": "THIEL PETER",
+          "role": "이사"
+        }
+      ],
+      "filed": "2026-11-24",
+      "accession": "0001211060-26-000012",
+      "url": "https://www.sec.gov/Archives/edgar/data/1211060/000121106026000012/form4-11252026_011156.xml"
+    },
+    {
+      "date": "2026-11-20",
+      "security": "Class A Common Stock",
+      "shares": 341423.0,
+      "price": 143.6841,
+      "value": 49057056.47,
+      "holding": "I",
+      "ownership": "See Footnote",
+      "post_shares": "554860",
+      "notes": [
+        "The purchases reported on this Form 4 were effected pursuant to a preexisting Rule 10b5-1 trading plan adopted by the holder on August 19, 2026.",
+        "These shares are held of record by PLTR Holdings II LLC, of which the Reporting Person is the sole beneficial owner.  The Reporting Person has beneficial ownership over the securities held by PLTR Holdings II LLC.",
+        "This transaction was executed in multiple trades at prices ranging from $143.29 to $144.2846. The price above reflects the weighted average purchase price. The Reporting Person undertakes to provide, upon request by the staff of the Securities and Exchange Commission, the Issuer or a security holder of the Issuer, full information regarding the number of shares purchased at each separate sale price."
+      ],
+      "flags": [
+        "P 코드와 매도 관련 각주 대조 필요"
+      ],
+      "ticker": "PLTR",
+      "name": "Palantir Technologies Inc.",
+      "owners": [
+        {
+          "cik": "0001211060",
+          "name": "THIEL PETER",
+          "role": "이사"
+        }
+      ],
+      "filed": "2026-11-24",
+      "accession": "0001211060-26-000012",
+      "url": "https://www.sec.gov/Archives/edgar/data/1211060/000121106026000012/form4-11252026_011156.xml"
+    },
+    {
+      "date": "2026-11-20",
+      "security": "Class A Common Stock",
+      "shares": 295240.0,
+      "price": 144.6068,
+      "value": 42693711.63,
+      "holding": "I",
+      "ownership": "See Footnote",
+      "post_shares": "850100",
+      "notes": [
+        "The purchases reported on this Form 4 were effected pursuant to a preexisting Rule 10b5-1 trading plan adopted by the holder on August 19, 2026.",
+        "These shares are held of record by PLTR Holdings II LLC, of which the Reporting Person is the sole beneficial owner.  The Reporting Person has beneficial ownership over the securities held by PLTR Holdings II LLC.",
+        "This transaction was executed in multiple trades at prices ranging from $144.29 to $144.85. The price above reflects the weighted average purchase price. The Reporting Person undertakes to provide, upon request by the staff of the Securities and Exchange Commission, the Issuer or a security holder of the Issuer, full information regarding the number of shares purchased at each separate sale price."
+      ],
+      "flags": [
+        "P 코드와 매도 관련 각주 대조 필요"
+      ],
+      "ticker": "PLTR",
+      "name": "Palantir Technologies Inc.",
+      "owners": [
+        {
+          "cik": "0001211060",
+          "name": "THIEL PETER",
+          "role": "이사"
+        }
+      ],
+      "filed": "2026-11-24",
+      "accession": "0001211060-26-000012",
+      "url": "https://www.sec.gov/Archives/edgar/data/1211060/000121106026000012/form4-11252026_011156.xml"
     }
   ]
 }
