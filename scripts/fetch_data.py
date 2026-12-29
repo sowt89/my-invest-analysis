@@ -1053,7 +1053,7 @@ def main():
     # 모멘텀 횡단면 순위 (1위가 가장 강함) — 지수 ETF는 제외
     ranked = sorted([x for x in stocks if x.get("mom_score") is not None
                      and x["theme"] != "지수 ETF"],
-                    key=lambda x: -x["mom_score"])
+                    key=lambda x: (-x["mom_score"], x["ticker"] if signal_date else ""))
     total = len(ranked)
     for i, x in enumerate(ranked):
         r = i + 1

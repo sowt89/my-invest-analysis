@@ -19,7 +19,8 @@ def factors(stocks):
 
 def percentile_score(frame, name="C"):
     ranks = (frame.rank() - 1) / (len(frame) - 1)
-    return ranks.mul(WEIGHTS[name]).sum(axis=1)
+    # 부동소수점 오차를 제거하고 최종 동점은 티커 순으로 처리한다.
+    return ranks.mul(WEIGHTS[name]).sum(axis=1).round(12).sort_index()
 
 
 def calculate(prices):
