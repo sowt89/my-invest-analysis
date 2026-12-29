@@ -14,7 +14,7 @@ on:
       namuh_us:
         description: "나무 미국 일봉 조사"
         type: choice
-        options: ['off', probe]
+        options: ['off', probe, backtest]
         default: 'off'
   push:
     branches: [main]
@@ -29,12 +29,12 @@ permissions:
   contents: write
 
 concurrency:
-  group: ${{ inputs.namuh_us == 'probe' && 'namuh-history' || 'update-data' }}
+  group: ${{ (inputs.namuh_us == 'probe' || inputs.namuh_us == 'backtest') && 'namuh-history' || 'update-data' }}
   cancel-in-progress: false
 
 jobs:
   namuh-us:
-    if: inputs.namuh_us == 'probe'
+    if: (inputs.namuh_us == 'probe' || inputs.namuh_us == 'backtest')
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -53,15 +53,23 @@ jobs:
           path: ${{ runner.temp }}/namuh/token.enc
           key: namuh-token-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: namuh-token-v1-
-      - run: python scripts/namuh_history.py
+      - run: python -u scripts/namuh_history.py
         env:
           NAMUH_APP_KEY: ${{ secrets.NAMUH_APP_KEY }}
           NAMUH_APP_SECRET: ${{ secrets.NAMUH_APP_SECRET }}
           NAMUH_TOKEN_CACHE: ${{ runner.temp }}/namuh/token.enc
           NAMUH_MODE: ${{ inputs.namuh_us }}
 
+      - uses: actions/upload-artifact@v4
+        if: inputs.namuh_us == 'backtest'
+        with:
+          name: namuh-monthly
+          path: namuh-monthly.csv
+          if-no-files-found: error
+          retention-days: 14
+
   update:
-    if: inputs.namuh_us != 'probe'
+    if: inputs.namuh_us != 'probe' && inputs.namuh_us != 'backtest'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

@@ -131,7 +131,7 @@ class NamuhClient:
             "count": str(count), "maxavg": "000", "gubun": "3",
             "xtick": "0001", "today_cls": "0", "market_cls": "1",
         }
-        for delay in (0, 3, 10, 30):
+        for delay in (0.8, 3, 10, 30):
             time.sleep(delay)
             try:
                 data = self._request("/gbstock/quote/v1/period", inputs)
