@@ -138,6 +138,11 @@ class NamuhClient:
             summary = [summary]
         for row in summary:
             if row.get("iem_cd") and row["iem_cd"].strip() != ticker:
+                symbol = row["iem_cd"].strip()
+                if symbol in {prefix + ticker for prefix in ("DNAS", "RNAS", "NAS", "DNYSE", "NYSE")}:
+                    continue
+                if ticker in symbol and len(symbol) <= 15 and symbol.isascii():
+                    raise NamuhError(f"미국 종목코드 형식 {symbol!r}")
                 raise NamuhError("미국 종목코드 불일치")
         rows = data.get("Output_1")
         if not isinstance(rows, list) or not rows:
