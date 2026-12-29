@@ -126,23 +126,26 @@ class NamuhClient:
 
     def us_daily(self, ticker, end, count=300):
         """미국 정규장 일봉. 과거 조회는 종료일을 한 페이지씩 앞당긴다."""
-        data = self._request("/gbstock/quote/v1/period", {
+        inputs = {
             "iem_cd": ticker, "end_dt": end.strftime("%Y%m%d"),
             "count": str(count), "maxavg": "000", "gubun": "3",
             "xtick": "0001", "today_cls": "0", "market_cls": "1",
-        })
+        }
+        for delay in (0, 3, 10, 30):
+            time.sleep(delay)
+            try:
+                data = self._request("/gbstock/quote/v1/period", inputs)
+                break
+            except NamuhError as exc:
+                if str(exc) != "시세 HTTP 429" or delay == 30:
+                    raise
         if not isinstance(data, dict):
             raise NamuhError("일봉 응답 형식 오류")
         summary = data.get("Output_0") or []
         if isinstance(summary, dict):
             summary = [summary]
         for row in summary:
-            if row.get("iem_cd") and row["iem_cd"].strip() != ticker:
-                symbol = row["iem_cd"].strip()
-                if symbol in {prefix + ticker for prefix in ("DNAS", "RNAS", "NAS", "DNYSE", "NYSE")}:
-                    continue
-                if ticker in symbol and len(symbol) <= 15 and symbol.isascii():
-                    raise NamuhError(f"미국 종목코드 형식 {symbol!r}")
+            if not isinstance(row, dict) or str(row.get("iem_cd", "")).strip() not in (ticker, "USA" + ticker):
                 raise NamuhError("미국 종목코드 불일치")
         rows = data.get("Output_1")
         if not isinstance(rows, list) or not rows:

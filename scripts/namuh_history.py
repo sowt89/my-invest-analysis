@@ -9,7 +9,7 @@ def probe(client, end):
     for ticker, until in [('AAPL', date(2005, 12, 30)), ('SNDK', date(2026, 11, 25)),
                           ('QQQ', end)]:
         try:
-            prices = client.us_daily(ticker, until)
+            prices = client.us_daily(ticker, until, 1000)
         except NamuhError as exc:
             print(ticker, until, exc)
             continue
@@ -17,6 +17,9 @@ def probe(client, end):
             print(ticker, until, '기록 없음')
             continue
         print(ticker, len(prices), min(prices), max(prices))
+        if ticker == 'QQQ':
+            prior = client.us_daily(ticker, min(prices) - timedelta(days=1), 1000)
+            print('QQQ page 2', len(prior), min(prior, default=None), max(prior, default=None))
         if ticker == 'SNDK':
             before, after = prices.get(date(2026, 11, 19)), prices.get(date(2026, 11, 20))
             if before and after:

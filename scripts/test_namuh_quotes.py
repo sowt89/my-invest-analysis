@@ -1,5 +1,6 @@
 """인증정보 보호, API 오류, 가격/배수 일관성을 네트워크 없이 검증."""
 import json
+from datetime import date
 import tempfile
 import unittest
 from pathlib import Path
@@ -58,6 +59,23 @@ class NamuhTests(unittest.TestCase):
         self.assertTrue(calls[2].args[0].endswith("/etfCurrent"))
         self.assertEqual(calls[2].kwargs["json"], {"Input_0": {"iem_cd": "069500"}})
         self.assertFalse(calls[1].kwargs["allow_redirects"])
+
+    def test_us_daily(self):
+        session = Mock()
+        data = {"Output_0": [{"iem_cd": "AAPL"}],
+                "Output_1": [{"trade_date": "20051230", "close_prc": "1.25"}]}
+        session.post.side_effect = [token(), response(data)]
+        client = NamuhClient("k", "s", session=session)
+        end = date(2005, 12, 30)
+        self.assertEqual(client.us_daily("AAPL", end), {end: 1.25})
+        call = session.post.call_args
+        self.assertTrue(call.args[0].endswith("/gbstock/quote/v1/period"))
+        self.assertEqual(call.kwargs["json"]["Input_0"]["end_dt"], "20051230")
+        session.post.side_effect = [response(data), response(data)]
+        with self.assertRaises(NamuhError):
+            client.us_daily("MSFT", end)
+        with self.assertRaises(NamuhError):
+            client.us_daily("AAPL", date(2005, 12, 29))
 
     def test_invalid_token_refreshes_once(self):
         session = Mock()
