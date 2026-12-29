@@ -1,4 +1,4 @@
-"""NAMUH PLUG 국내 시세 조회. 계좌/주문 API는 사용하지 않는다.
+"""NAMUH PLUG 국내·미국 시세 조회. 계좌/주문 API는 사용하지 않는다.
 
 명세: https://www.nhplug.com/llms-full.txt
 인증정보/원본 응답/토큰은 결과 JSON이나 로그에 기록하지 않는다.
@@ -122,6 +122,41 @@ class NamuhClient:
         inputs = {"iem_cd": code}
         if not is_etf:
             inputs["market_cd"] = "KRX"
+        return parse_quote(self._request(path, inputs), code)
+
+    def us_daily(self, ticker, end, count=300):
+        """미국 정규장 일봉. 과거 조회는 종료일을 한 페이지씩 앞당긴다."""
+        data = self._request("/gbstock/quote/v1/period", {
+            "iem_cd": ticker, "end_dt": end.strftime("%Y%m%d"),
+            "count": str(count), "maxavg": "000", "gubun": "3",
+            "xtick": "0001", "today_cls": "0", "market_cls": "1",
+        })
+        if not isinstance(data, dict):
+            raise NamuhError("일봉 응답 형식 오류")
+        summary = data.get("Output_0") or []
+        if isinstance(summary, dict):
+            summary = [summary]
+        for row in summary:
+            if row.get("iem_cd") and row["iem_cd"].strip() != ticker:
+                raise NamuhError("미국 종목코드 불일치")
+        rows = data.get("Output_1")
+        if not isinstance(rows, list) or not rows:
+            if str(data.get("rsp_cd")) == "13578" or "13578" in str(data.get("rsp_msg")):
+                return {}
+            raise NamuhError("일봉 데이터 없음 또는 업무 오류")
+        closes = {}
+        for row in rows:
+            try:
+                day = datetime.strptime(str(row["trade_date"]).strip(), "%Y%m%d").date()
+                price = number(row["close_prc"])
+            except (KeyError, TypeError, ValueError):
+                raise NamuhError("일봉 필드 형식 오류") from None
+            if not price or price < 0 or day > end or closes.get(day, price) != price:
+                raise NamuhError("일봉 가격·날짜 오류")
+            closes[day] = price
+        return closes
+
+    def _request(self, path, inputs):
         for attempt in range(2):
             token = self._token(force=attempt == 1)
             response = self._post(path, json={"Input_0": inputs}, headers={
@@ -132,5 +167,5 @@ class NamuhClient:
             if attempt == 0 and (response.status_code == 401 or
                                   "IGW40043" in response.text):
                 continue
-            return parse_quote(self._json(response, "시세"), code)
+            return self._json(response, "시세")
         raise NamuhError("나무 인증 실패")
