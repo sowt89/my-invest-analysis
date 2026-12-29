@@ -1,6 +1,7 @@
 """QLD 종가 비교: 기간 경계와 누락 자료를 네트워크 없이 검증."""
 import unittest
 import pandas as pd
+from strategy_c import calculate, percentile_score
 from fetch_data import close_return, record_splits, track_vs_bench
 
 
@@ -9,6 +10,28 @@ def frame(dates, prices):
 
 
 class BenchmarkTests(unittest.TestCase):
+    def test_c_percentiles_and_short_history(self):
+        # Two equally ranked peers share the average percentile.
+        inputs = pd.DataFrame([[1, 1, 2, 1, 3], [1, 2, 3, 2, 2], [3, 3, 1, 3, 1]])
+        self.assertAlmostEqual(percentile_score(inputs)[0], .25 * .25 + .25 * .5 + .15)
+        prices = pd.DataFrame({str(i): [100 + day * i for day in range(253)]
+                               for i in range(6)}, dtype=float)
+        prices.loc[0, "0"] = float("nan")
+        scores = calculate(prices)
+        self.assertNotIn("0", scores)
+        self.assertEqual(scores["5"]["score"], 100)
+        self.assertEqual(scores["1"]["score"], 0)
+        self.assertEqual(scores["1"]["factors"]["ret10"], round(100 * (352 / 342 - 1), 2))
+
+    def test_c_waits_for_first_eligible_close(self):
+        hist = {"2026-12-21": {}, "2026-12-22": {"A": {"rank": 1, "px": 100}}}
+        for day, close in [(22, 21), (23, 22)]:
+            hist[f"2027-01-{day}"] = {"QQQ": {"strategy_c_date": f"2027-01-{close}"},
+                                      "B": {"rank": 1, "px": 120}}
+            track = track_vs_bench(hist, top_n=1)
+            self.assertEqual(track["holding"], ["A"] if day == 22 else ["B"])
+        self.assertEqual(track["first_c_trade"], "2027-01-23")
+
     def test_delayed_split_and_reverse_split_on_benchmark(self):
         hist = {f'2026-11-{day}': {'S': {'rank': 1, 'px': price}, 'QQQ': {'px': bench}}
                 for day, price, bench in [(18, 800, 50), (19, 800, 50), (20, 800, 100),

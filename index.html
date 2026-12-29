@@ -193,8 +193,8 @@ svg text{font-family:inherit}
 <main id="tab-board" class="wrap">
   <section class="hero">
     <div class="kicker">관심종목 · 테마</div>
-    <h2>이번 달 매수 종목</h2>
-    <p>모멘텀 상위 5종목과 현재 시장 국면</p>
+    <h2 id="board-title">이번 달 매수 종목</h2>
+    <p id="board-desc">모멘텀 상위 5종목과 현재 시장 국면</p>
     <p id="data-status" style="margin-top:10px;font-size:.72rem;color:#ffd9c2;font-weight:700">데이터 로딩 중…</p>
   </section>
 
@@ -329,7 +329,12 @@ svg text{font-family:inherit}
   </table>
 
   <h3>1. 모멘텀 순위</h3>
-  <p>두 지표를 <b>반반씩</b> 더해 순위를 매깁니다.</p>
+  <p><b>미국 · 전략 C</b>는 나무증권 정규장 종가를 사용합니다. 관심종목 안에서 다섯 지표의 순위를 각각 0~100점으로 환산하고 아래 비중으로 합산합니다. 동점은 평균 순위를 사용합니다.</p>
+  <table><thead><tr><th>지표</th><th>거래일 기준</th><th class="num">비중</th></tr></thead>
+    <tbody id="strategy-weights"></tbody>
+  </table>
+  <p>최근 253거래일의 가격이 필요한 전략입니다. 지수 ETF와 이력이 부족한 종목은 순위에서 제외합니다. 장중 현재가가 바뀌어도 순위는 다음 정규장 종가가 반영될 때 갱신됩니다.</p>
+  <p><b>한국</b>은 아래 두 지표를 반반씩 더해 순위를 매깁니다.</p>
   <table><colgroup><col class="c-ind"><col></colgroup>
     <tr><td>모멘텀</td><td>최근 1개월 제외 1년 수익률<span class="sub">단기 되돌림 노이즈 제거 · 학계 표준 12-1 방식</span></td></tr>
     <tr><td>200일선 이격도</td><td>(현재가 ÷ 200일 평균 − 1) × 100<span class="sub">추세 생존 여부</span></td></tr>
@@ -349,7 +354,7 @@ svg text{font-family:inherit}
   <h3>2. 전략 vs 지수 기록</h3>
   <p>백테스트가 아니라 <b>오늘부터 쌓는 실제 기록</b>입니다. 매일 상위 5종목의 주가를 저장해 균등보유 수익률을 계산하고, 같은 기간 지수와 비교합니다. 비교 대상은 미국 QQQ·QLD, 한국 KODEX 200입니다. QLD는 같은 기록 기간의 실제 일별 종가로 계산하며 QQQ 수익률의 단순 2배를 사용하지 않습니다. QLD의 분할 조정 종가 수익률에는 분배금 재투자를 포함하지 않으며, 전략·QQQ의 수집 시점 가격과 측정 시각이 다릅니다.</p>
   <table><colgroup><col class="c-ind"><col></colgroup>
-    <tr><td>교체 시점</td><td>매달 22일<span class="sub">휴장이면 다음 기록일</span></td></tr>
+    <tr><td>교체 시점</td><td>매달 22일 기준<span class="sub">미국 전략 C는 22일 이후 첫 거래일(22일 포함) 종가가 반영된 기록에서 교체</span></td></tr>
     <tr><td>미반영</td><td>거래비용 · 세금 · 환율</td></tr>
     <tr><td>판단 가능 시점</td><td>최소 1년 이상 누적 후</td></tr>
   </table>
@@ -424,16 +429,16 @@ svg text{font-family:inherit}
   FWD PER(예상 실적 기준)은 참고로만 표시하고 점수에는 쓰지 않습니다. 컨센서스의 과거값을 구할 수 없어 3년 평균을 만들 수 없기 때문입니다.</p>
 
   <h3>5. 근거</h3>
-  <p><b>학계에서 검증된 규칙</b> · "최근 1개월을 뺀 12개월 수익률"로 고르는 방식은 Jegadeesh·Titman(1993) 이후 여러 나라·시기에서 반복 확인된 현상입니다. 여기에 200일선 이격도를 반반 섞어 추세가 살아 있는지 봅니다.</p>
+  <p><b>학계에서 검증된 규칙</b> · "최근 1개월을 뺀 12개월 수익률"로 고르는 방식은 Jegadeesh·Titman(1993) 이후 여러 나라·시기에서 반복 확인된 현상입니다. 미국 전략 C는 여기에 200일선 이격도와 최근 3개월·1개월·2주 수익률을 함께 반영합니다.</p>
   <p><b>관심종목 백테스트는 싣지 않습니다</b> · 지금 목록은 지난 수십 년간 가장 성장한 회사들이라, 고정해서 과거로 돌리면 어떤 규칙이든 좋게 나옵니다. 매 시점의 실제 상위 50으로 돌리는 올바른 백테스트는 상장폐지 종목의 과거 주가가 없어 만들 수 없습니다. 편향 없는 자료는 2번 항목의 전략 vs 지수 기록뿐입니다.</p>
-  <p style="margin:14px 0 2px"><b>생존 편향 없는 유니버스로 확인한 것</b> · 상장폐지되지 않는 자산군 ETF 15개(섹터·소형주·해외·채권·금·리츠, 1998~2004년 상장)로 같은 규칙을 시험했습니다. <code>validate_no_survivorship.py</code>로 재현.</p>
+  <p style="margin:14px 0 2px"><b>생존 편향 없는 유니버스로 확인한 것</b> · 상장폐지되지 않는 자산군 ETF 15개(섹터·소형주·해외·채권·금·리츠, 1998~2004년 상장)로 기존 두 지표 전략을 시험했습니다. <code>validate_no_survivorship.py</code>로 재현.</p>
   <table><colgroup><col><col style="width:24%"><col style="width:22%"></colgroup>
     <tr><th>방식 (상위 5/15, 2001~2026)</th><th class="num">최종</th><th class="num">연평균</th></tr>
     <tr><td>모멘텀 상위 5</td><td class="num">13.0배</td><td class="num">10.7%</td></tr>
     <tr><td>균등보유 (15개 전체)</td><td class="num">8.4배</td><td class="num">8.7%</td></tr>
     <tr><td>무작위 5 (대조군)</td><td class="num">8.6배</td><td class="num">8.9%</td></tr>
   </table>
-  <p style="font-size:.78rem;color:var(--ink3)">균등보유 대비 1.56배(연 2%p) 우위. 무작위 5개가 균등보유와 같다는 점은 집중이 아니라 선택 규칙이 작동했다는 뜻입니다. 이 정도가 현실적으로 기대할 수 있는 우위입니다.</p>
+  <p style="font-size:.78rem;color:var(--ink3)">균등보유 대비 1.56배(연 2%p) 우위. 무작위 5개가 균등보유와 같다는 점은 집중이 아니라 선택 규칙이 작동했다는 뜻입니다. 이 수치는 미국 전략 C 전환 전의 연구 결과입니다.</p>
   <p style="font-size:.78rem;color:var(--ink3)">버린 방식: 역발상 점수 매수 · 점수 악화 시 매도 · 200일선 이탈 매도 · 신호 대기 적립 · 가중치 최적화 · 테마별 규칙</p>
 
   <h3>6. 한계</h3>
@@ -523,14 +528,14 @@ let THEMES=[...new Set(STOCKS.map(s=>s.th))];
 let MARKET={spy52:-4.1,vix:20.66,fg:32,fgLabel:'공포',nasdaq:24443,sp500:6728};
 /* 순위 변동 배지 — 이전 기록 대비 */
 function rankDelta(s){
-  if(!s.mr) return '';
+  if(!s.mr || (MARKET.strategyC && !MARKET.compareDate)) return '';
   if(s.pr==null) return `<span style="color:var(--ink3);font-size:.7rem;font-weight:700">NEW</span>`;
   const d=s.pr-s.mr;
   if(d===0) return `<span style="color:var(--ink3);font-size:.7rem">—</span>`;
   return `<span style="color:${d>0?'#4c8f3a':'#c4472e'};font-size:.7rem;font-weight:800">${d>0?'▲':'▼'}${Math.abs(d)}</span>`;
 }
 
-/* 판단 = 모멘텀 횡단면 순위 (모멘텀[최근 1개월 제외 1년 수익률] + 200일선 이격도).
+/* 매수 후보는 시장별 모멘텀 순위로 표시한다.
    순위 묶음 표시 — 1~5위 / 6~15위 / 16위↓ (매매 지시 아님) */
 function band(s){return s&&s.mb?s.mb:'—'}
 function bandCls(s){const b=band(s);return b==='상위 5'?'s-strong':b==='6~15위'?'s-buy':'s-hold'}
@@ -670,7 +675,22 @@ function multiLine(el,labels,seriesArr,colors,names,unit){
 /* 괴리는 수집 단계에서 SEC 원본으로 계산된 값(d.gap)만 쓴다.
    화면에서 FWD PER로 되계산하면 예상 EPS가 약분돼 주가 등락률이 되어버린다. */
 function gapOf(d){return d.gap!==undefined?d.gap:null}
+const strategyFactors=[
+  ['mom12_1','최근 1개월 제외 1년 수익률','252일 전 → 21일 전',25],
+  ['ma200Dist','200일선 이격도','종가와 200일 평균 비교',15],
+  ['ret63','3개월 수익률','63일',25],
+  ['ret21','1개월 수익률','21일',20],
+  ['ret10','2주 수익률','10일',15]
+];
+document.getElementById('strategy-weights').innerHTML=strategyFactors.map(
+  ([,label,period,weight])=>`<tr><td>${label}</td><td>${period}</td><td class="num">${weight}%</td></tr>`
+).join('');
 function renderBoard(){
+  const strategy=MARKET.strategyC;
+  document.getElementById('board-title').textContent=strategy?'전략 C · 매수 후보 5종목':'이번 달 매수 종목';
+  document.getElementById('board-desc').textContent=strategy
+    ? `나무증권 · ${strategy.as_of} 미국 정규장 종가 기준`
+    : '모멘텀 상위 5종목과 현재 시장 국면';
   renderInsiders();
   /* 지수 ETF(QQQ)는 참고용이라 관심종목 수에서 뺀다 */
   const own=STOCKS.filter(s=>s.th!=='지수 ETF');
@@ -686,9 +706,9 @@ function renderBoard(){
           <span><b style="font-size:1rem;color:var(--ink)">${symMain(s)}</b>
           <small style="display:block;color:var(--ink3);font-size:.72rem">${symSub(s)}</small></span></span>
         <span class="v" style="text-align:right"><span style="font-size:.95rem">${won(s.p)}${s.qs==='stale'?' · 이전값':''}</span>
-        <small style="display:block;color:var(--ink2);font-weight:600;font-size:.72rem">모멘텀 ${fmt(s.ms,1)} ${rankDelta(s)}</small></span></div>`).join('')
+        <small style="display:block;color:var(--ink2);font-weight:600;font-size:.72rem">${strategy?fmt(s.ms,1)+'점':'모멘텀 '+fmt(s.ms,1)} ${rankDelta(s)}</small></span></div>`).join('')
       + `<p style="font-size:.7rem;color:var(--ink3);line-height:1.5;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
-         모멘텀 + 200일선 이격도 순위</p>`
+         ${strategy?'5개 지표 가중 점수 · 100점 만점<br>매월 22일 기준으로 교체하며 휴장일에는 다음 거래일 종가를 사용합니다.':'모멘텀 + 200일선 이격도 순위'}</p>`
     : '<span style="font-size:.83rem;color:var(--ink2)">모멘텀 데이터 없음 (샘플 데이터 표시 중)</span>';
 
   /* 경고 배너 — 섹터 쏠림 · 데이터 정지 */
@@ -781,12 +801,14 @@ function renderTrack(){
   const row=(k,v)=>`<div class="mrow"><span class="k">${k}</span>
     <span class="v" style="color:${col(v)}">${v>=0?'+':''}${fmt(v,2)}%</span></div>`;
   document.getElementById('track-box').innerHTML=
-    row('모멘텀 상위 5',t.strategy_pct)+row(MKT==='us'?'QQQ · 나스닥100':bn,t.bench_pct)+
+    row(MARKET.strategyC?'전략 누적 수익률':'모멘텀 상위 5',t.strategy_pct)+row(MKT==='us'?'QQQ · 나스닥100':bn,t.bench_pct)+
     (MKT==='us'?(hasQld?row('QLD',qld.pct):'<div class="mrow"><span class="k">QLD</span><span class="v">자료 미확인</span></div>'):'')+
     `<div class="mrow"><span class="k">${MKT==='us'?'전략 − QQQ':'차이'}</span>
       <span class="v" style="color:${col(diff)}">${diff>=0?'+':''}${fmt(diff,2)}%p</span></div>
      ${hasQld?`<div class="mrow"><span class="k">전략 − QLD</span><span class="v" style="color:${col(t.strategy_pct-qld.pct)}">${t.strategy_pct-qld.pct>=0?'+':''}${fmt(t.strategy_pct-qld.pct,2)}%p</span></div>`:''}
      <p style="font-size:.72rem;color:var(--ink3);line-height:1.5;margin-top:9px">
+       ${MARKET.strategyC?`<b>현재 추적 종목</b> · ${t.holding.join(' · ')}<br>
+       ${t.first_c_trade?`${t.first_c_trade}부터 전략 C 적용 · 이전 전략 성과 포함`:'이번 달은 기존 전략 보유분을 추적합니다. 다음 교체일부터 전략 C를 적용합니다.'}<br>`:''}
        ${t.start} 기록 시작 · ${t.days}일 경과 · 매달 ${t.rebal_day||22}일 교체 기준<br>
        ${t.days<250?'<b>표본이 적어 판단 근거로 쓸 수 없습니다.</b> 최소 1년 이상 쌓여야 의미가 생깁니다.':''}
        거래비용·세금 미반영
@@ -882,12 +904,12 @@ function renderDetail(){
 
   <div class="sec-label"><span class="no">01</span><span class="t">판단</span></div>
   <h3 class="sec-title">종합 판단</h3>
-  <p class="sec-sub">모멘텀 + 200일선 이격도</p>
+  <p class="sec-sub">${MARKET.strategyC?`전략 C · ${MARKET.strategyC.as_of} 정규장 종가`:'모멘텀 + 200일선 이격도'}</p>
   <div class="d-card">
     <div class="score-hero" style="color:${s.mr&&s.mr<=5?'#9fd07f':s.mr&&s.mr<=15?'#c9c9c2':'#8f9096'}">${s.mr?s.mr+'위':'—'}<span style="font-size:1rem;font-weight:700;color:var(--dk-ink3)">${s.mt?' / '+s.mt+'종목':''}</span></div>
     <div class="gauge"><div class="mk" style="left:calc(${s.mr&&s.mt?Math.max(0,Math.min(100,(1-(s.mr-1)/(s.mt-1))*100)).toFixed(1):50}% - 2px)"></div></div>
     <div class="gauge-lb"><span>16위↓</span><span>6~15위</span><span>상위 5</span></div>
-    <div class="comment"><b>투자 코멘트</b><p>${s.mr?`모멘텀 <b>${s.mr}위</b> / ${s.mt}종목 · ${fmt(s.ms,1)}점 · <b>${band(s)}</b><br>${s.mr<=5?'보유 대상':s.mr<=15?'상위 5 근접':'모멘텀 약세 구간'}`:d.cmt}</p></div>
+    <div class="comment"><b>투자 코멘트</b><p>${s.mr?`모멘텀 <b>${s.mr}위</b> / ${s.mt}종목 · ${fmt(s.ms,1)}점 · <b>${band(s)}</b><br>${s.mr<=5?(MARKET.strategyC?'매수 후보':'보유 대상'):s.mr<=15?'상위 5 근접':'모멘텀 약세 구간'}`:d.cmt}</p></div>
   </div>
 
   ${insiderDetail(s.t)}
@@ -900,8 +922,11 @@ function renderDetail(){
     ${kr('거래량 증가율',pct(d.volCh),undefined)}
     ${d.surprise!==undefined?kr('최근 어닝 서프라이즈',pct(d.surprise),undefined):''}
     ${s.ms!=null?kr('모멘텀 점수 <span style="color:var(--dk-ink3);font-weight:400">('+(s.mr?s.mr+'위':'순위 제외')+')</span>',fmt(s.ms,1),undefined):''}
-    ${d.mom12_1!=null?kr('모멘텀 <span style="color:var(--dk-ink3);font-weight:400">(최근 1개월 제외 1년 수익률)</span>',pct(d.mom12_1),undefined):''}
-    ${d.ma200Dist!=null?kr('200일선 이격도',pct(d.ma200Dist),undefined):''}
+    ${MARKET.strategyC
+      ? s.factors ? strategyFactors.map(([key,label,,weight])=>kr(`${label} · ${weight}%`,pct(s.factors[key]),undefined)).join('')
+        : kr('순위 제외',s.th==='지수 ETF'?'지수 ETF':'가격 이력 부족',undefined)
+      : (d.mom12_1!=null?kr('최근 1개월 제외 1년 수익률',pct(d.mom12_1),undefined):'')
+        +(d.ma200Dist!=null?kr('200일선 이격도',pct(d.ma200Dist),undefined):'')}
     ${pr.length>1?kr('52주 밴드 위치',fmt(((s.p-Math.min(...pr))/((Math.max(...pr)-Math.min(...pr))||1)*100))+'%',undefined):''}
   </div>
 
@@ -1042,11 +1067,11 @@ function go(t){
 function applyLiveData(D){
   if(!D||!Array.isArray(D.stocks)||!D.stocks.length||!D.market)throw new Error('bad data.json');
   DETAILS={};
-  STOCKS=D.stocks.map(s=>({t:s.ticker,n:s.name,th:s.theme,p:s.price,mc:s.market_cap_b,ytd:s.ytd,ed:s.earnings_in,ms:s.mom_score,mr:s.mom_rank,mb:s.mom_band,mt:s.mom_total,gs:s.grow_score,vs:s.val_score,fs:s.fin_score,ts:s.total_score,pr:s.prev_rank,q:s.quote,qs:s.quote_status,dp:s.quote?.day_change_pct}));
+  STOCKS=D.stocks.map(s=>({t:s.ticker,n:s.name,th:s.theme,p:s.price,mc:s.market_cap_b,ytd:s.ytd,ed:s.earnings_in,ms:s.mom_score,factors:s.momentum_c?.factors,mr:s.mom_rank,mb:s.mom_band,mt:s.mom_total,gs:s.grow_score,vs:s.val_score,fs:s.fin_score,ts:s.total_score,pr:s.prev_rank,q:s.quote,qs:s.quote_status,dp:s.quote?.day_change_pct}));
   D.stocks.forEach(s=>DETAILS[s.ticker]=s.detail);
   THEMES=[...new Set(STOCKS.map(s=>s.th))];
   const m=D.market;
-  MARKET={spy52:m.spy_dd_52w,vix:m.vix,fg:m.fear_greed,fgLabel:m.fg_label,
+  MARKET={strategyC:m.strategy_c,compareDate:D.compare_date,spy52:m.spy_dd_52w,vix:m.vix,fg:m.fear_greed,fgLabel:m.fg_label,
     nasdaq:m.nasdaq,sp500:m.sp500,kospi:m.kospi,kosdaq:m.kosdaq,usdkrw:m.usdkrw,mkt:m.market||'us',liveQuote:m.live_quote,trendAbove:m.spy_ma200_above,regime:m.regime,regimeSince:m.regime_since,regimeDd:m.regime_dd,track:m.track,breadth:m.breadth_pct,golden:m.spy_golden,panic:m.panic,topTheme:m.top5_theme,topThemeN:m.top5_theme_count};
   META={updated:D.updated_at_kst,updatedUtc:D.updated_at,live:true,namuh:D.namuh};
   if(!STOCKS.some(x=>x.t===curTicker))curTicker=STOCKS[0].t;
@@ -1066,7 +1091,7 @@ function updateStatus(){
     else if(finnKey())t+=lastQuote?` · 실시간 시세 ${lastQuote.getHours().toString().padStart(2,'0')}:${lastQuote.getMinutes().toString().padStart(2,'0')}`:liveError?` · 실시간 시세 ${liveError}`:' · 실시간 시세 연결 중…';
     else t+=' · 우측 상단 ⚙에서 무료 Finnhub 키 등록 시 실시간 시세';
     el.textContent=t;
-    note.innerHTML=`※ 모멘텀 = 최근 1개월 제외 1년 수익률 + 200일선 이격도 (반반)<br>
+    note.innerHTML=`※ ${MARKET.strategyC?'전략 C · 최근 1개월 제외 1년 25% · 200일선 이격도 15% · 3개월 25% · 1개월 20% · 2주 15%':'모멘텀 = 최근 1개월 제외 1년 수익률 + 200일선 이격도 (반반)'}<br>
       ※ 구간 = 모멘텀 순위 묶음 (매매 지시 아님) · 지수 ETF 제외<br>
       ※ ${META.namuh?'한국 현재가: 나무 KRX · 과거 주가/시장지수: Yahoo · 재무: DART · 일부 배수는 근사값':`yfinance ${META.updated} KST 갱신${canLive&&finnKey()?' · Finnhub 실시간 시세':''}`}`;
   }else{
