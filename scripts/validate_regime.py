@@ -28,12 +28,12 @@ import sys
 import yfinance as yf
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from fetch_data import WATCHLIST, WATCHLIST_KR, closes_of, make_session
+from fetch_data import MARKETS as LIVE_MARKETS, WATCHLIST, WATCHLIST_KR, closes_of, make_session
 
 FWD = 63          # 3개월 (거래일)
 MA = 200
 MARKETS = {
-    "us": {"index": "^GSPC", "watchlist": WATCHLIST, "start": "1990"},
+    "us": {"index": LIVE_MARKETS["us"]["trend"], "watchlist": WATCHLIST, "start": "1990"},
     "kr": {"index": "^KS11", "watchlist": WATCHLIST_KR, "start": "1996"},
 }
 

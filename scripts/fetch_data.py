@@ -2,7 +2,7 @@
 """나만의 투자분석 — 실데이터 수집 스크립트.
 
 yfinance로 워치리스트 50종목의 시세·1년 주가·재무·마진·컨센서스와
-시장지표(^VIX, ^IXIC, ^GSPC 52주 낙폭·국면, CNN Fear & Greed)를 수집해
+시장지표(^VIX, ^NDX 52주 낙폭·국면, CNN Fear & Greed)를 수집해
 data.json으로 저장한다. QQQ 포함 51개 티커 중 지수 ETF는 순위에서 제외한다.
 인자 us|kr로 시장을 고른다. 한국은 WATCHLIST_KR·^KS11·data_kr.json을 쓴다(MARKETS 표).
 
@@ -152,8 +152,8 @@ WATCHLIST_KR = [
 
 # 시장별 설정 — 코드는 하나를 공유하고 이 표만 갈아끼운다
 MARKETS = {
-    "us": {"watchlist": WATCHLIST, "bench": "QQQ", "trend": "^GSPC",
-           "idx": [("nasdaq", "^IXIC"), ("sp500", "^GSPC")],
+    "us": {"watchlist": WATCHLIST, "bench": "QQQ", "trend": "^NDX",
+           "idx": [],
            "fear_greed": True, "pit": "sec_pit.json", "live_quote": True,
            "currency": "$", "out": "data.json", "hist": "history.json"},
     "kr": {"watchlist": WATCHLIST_KR, "bench": "069500.KS", "trend": "^KS11",
@@ -354,9 +354,6 @@ def swing_regime(closes, dates, th=20):
 
     Lunde-Timmermann(2004)의 20% 기준을 실시간 계산이 가능한 형태로 옮긴 것이다.
     (원래 방식은 사후에 고점·저점을 찾으므로 오늘 시점에서는 쓸 수 없다.)
-    validate_regime.py 비교에서 200일선·골든크로스·12개월 모멘텀보다 앞날을 잘 갈랐고
-    전환도 훨씬 적었다 — 미국 36년 12회, 한국 30년 34회.
-
     반환: {regime, regime_since, regime_dd} — 상태, 시작일, 고점 대비 하락률(%)
     """
     state, peak, trough, since = "상승장", closes[0], closes[0], dates[0]
@@ -389,8 +386,17 @@ def fetch_market(session, cfg):
     dd = above_ma200 = None
     try:
         h = yf.Ticker(cfg["trend"], session=session).history(period="max", interval="1d")
+        if cfg["trend"] == "^NDX":
+            # 일봉이 확정되기 전 장중 일시적인 국면 전환 방지.
+            now = datetime.now(ZoneInfo("America/New_York"))
+            if now.hour < 16:
+                h = h[h.index.date < now.date()]
         closes = closes_of(h)
         dates = [d.strftime("%Y-%m-%d") for d, v in zip(h.index, h["Close"]) if v == v]
+        if cfg["trend"] == "^NDX":
+            if len(closes) < 252:
+                raise ValueError("나스닥100 지수 이력 부족")
+            out.update(ndx=rnd(closes[-1], 2), trend_date=dates[-1])
         if closes:
             cur = closes[-1]
             yr = closes[-252:]
@@ -401,6 +407,8 @@ def fetch_market(session, cfg):
             out.update(swing_regime(closes, dates))
     except Exception as e:
         print(f"  ! {cfg['trend']} 수집 실패: {e}")
+    if cfg["trend"] == "^NDX" and not out.get("regime"):
+        raise RuntimeError("나스닥100 지수 갱신 실패")
     out["spy_dd_52w"] = rnd(dd, 1)
     out["spy_ma200_above"] = above_ma200
 
@@ -1027,9 +1035,7 @@ def main():
         print(f"오류: 성공 종목이 {len(stocks)}개뿐이라 {cfg['out']}을 갱신하지 않습니다.")
         sys.exit(1)
 
-    # 시장 국면은 fetch_market의 20% 규칙(swing_regime)이 정한다. 200일선과 시장 폭은
-    # 보조 지표로 함께 보여준다 — 옛 방식(200일선 x 시장 폭)은 전환이 잦고(미국 36년
-    # 242회) 중간 단계인 '혼조'의 손실확률이 상승장보다 낮아 순서가 뒤집혔다.
+    # 시장 폭은 지수의 20% 반전 판정과 별도로 표시한다.
     ma_flags = [x["above_ma200"] for x in stocks if x["above_ma200"] is not None
                 and x["theme"] != "지수 ETF"]
     breadth = round(sum(ma_flags) / len(ma_flags) * 100) if ma_flags else None
