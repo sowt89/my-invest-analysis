@@ -1,7 +1,7 @@
 """QLD 종가 비교: 기간 경계와 누락 자료를 네트워크 없이 검증."""
 import unittest
 import pandas as pd
-from fetch_data import close_return, track_vs_bench
+from fetch_data import close_return, record_splits, track_vs_bench
 
 
 def frame(dates, prices):
@@ -9,6 +9,24 @@ def frame(dates, prices):
 
 
 class BenchmarkTests(unittest.TestCase):
+    def test_delayed_split_and_reverse_split_on_benchmark(self):
+        hist = {f'2026-11-{day}': {'S': {'rank': 1, 'px': price}, 'QQQ': {'px': bench}}
+                for day, price, bench in [(18, 800, 50), (19, 800, 50), (20, 800, 100),
+                                          (21, 90, 100), (22, 99, 100)]}
+        events = {'S': [('2026-11-20', 8)], 'QQQ': [('2026-11-20', 0.5)]}
+        record_splits(hist, events)
+        record_splits(hist, events)
+        self.assertNotIn('split_ratio', hist['2026-11-20']['S'])
+        self.assertEqual(hist['2026-11-21']['S']['px'], 90)
+        result = track_vs_bench(hist, top_n=1)
+        self.assertEqual((result['strategy_pct'], result['bench_pct']), (-1, 0))
+
+    def test_adjusted_prices_and_unconfirmed_crash(self):
+        hist = {f'2026-11-{day}': {'S': {'px': 100}, 'T': {'px': price}}
+                for day, price in [(19, 800), (20, 100)]}
+        record_splits(hist, {'S': [('2026-11-20', 8)]})
+        self.assertEqual(hist['2026-11-20'], {'S': {'px': 100}, 'T': {'px': 100}})
+
     def test_actual_compound_return_and_future_exclusion(self):
         result = close_return(frame(['2026-08-17', '2026-08-18', '2026-08-19', '2026-08-20'],
                                     [100, 120, 96, 200]), '2026-08-17', '2026-08-19')

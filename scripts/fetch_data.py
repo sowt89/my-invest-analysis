@@ -32,6 +32,7 @@ import requests as std_requests
 import yfinance as yf
 from curl_cffi import requests as curl_requests
 from namuh_quotes import NamuhClient, NamuhError
+from strategy_c import apply_strategy
 
 # ---------------------------------------------------------------- watchlist
 # 두 시장 모두 "지수 시가총액 상위 50"을 기계적으로 뽑는다 (index_top_watchlist.py가 매주 점검).
@@ -452,7 +453,35 @@ def archive_old(rows, prefix="history"):
         print(f"  아카이브 {os.path.basename(path)}: {len(cur)}일")
 
 
-def save_history(hist, stocks):
+def record_splits(hist, events):
+    """일봉 분할일과 UTC 스냅샷의 가격 단위 변경일이 다를 수 있다."""
+    days = sorted(hist)
+    for ticker, splits in events.items():
+        for ex_date, ratio in splits:
+            if not math.isfinite(ratio) or ratio <= 0 or ratio == 1:
+                continue
+            # 장 시작 전 수집, 주말, 휴일에는 구주 가격이 며칠 더 남는다.
+            deadline = (datetime.fromisoformat(ex_date) + timedelta(days=4)).date().isoformat()
+            for prev, cur in zip(days, days[1:]):
+                if cur < ex_date or (cur > deadline and prev >= ex_date):
+                    continue
+                old = hist[prev].get(ticker)
+                new = hist[cur].get(ticker)
+                if not isinstance(old, dict) or not isinstance(new, dict):
+                    continue
+                if new.get("split_date") == ex_date:
+                    new["split_ratio"] = ratio
+                    break
+                if not old.get("px") or not new.get("px"):
+                    continue
+                change = new["px"] / old["px"]
+                # 이미 같은 단위이면 보정하지 않는다. 역분할에도 동일하게 적용.
+                if change > 0 and abs(math.log(change * ratio)) < abs(math.log(change)):
+                    new.update(split_date=ex_date, split_ratio=ratio)
+                    break
+
+
+def save_history(hist, stocks, events=None, signal_date=None):
     """오늘 첫 실행(또는 순위·점수가 빠진 스냅샷)에 추가하고 3년 초과분은 제거."""
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     prev_today = hist.get(today)
@@ -468,10 +497,13 @@ def save_history(hist, stocks):
                    "px": s.get("price"),                      # 사후 수익률 계산용
                    "gs": s.get("grow_score"), "vs": s.get("val_score"),
                    "fs": s.get("fin_score"), "raw": score_inputs(d) or None}
+            if signal_date and s["ticker"] == "QQQ":
+                rec["strategy_c_date"] = signal_date
             if any(v is not None for v in rec.values()):
                 snap[s["ticker"]] = rec
         if snap:
             hist[today] = snap   # 같은 날 재수집 시 누락 필드(순위 등)를 채운다
+    record_splits(hist, events or {})
     cutoff = (datetime.now(timezone.utc) - timedelta(days=HIST_DAYS)).strftime("%Y-%m-%d")
     archive_old({d: v for d, v in hist.items() if d < cutoff},
                 os.path.splitext(os.path.basename(HIST_PATH))[0])
@@ -577,7 +609,14 @@ def track_vs_bench(hist, bench="QQQ", top_n=5):
     days = sorted(hist)
     if len(days) < 2:
         return None
-    px = lambda d, t: (hist[d].get(t) or {}).get("px")
+    def daily_return(prev, cur, ticker):
+        old = hist[prev].get(ticker)
+        new = hist[cur].get(ticker)
+        if not isinstance(old, dict) or not isinstance(new, dict):
+            return None
+        if not old.get("px") or not new.get("px"):
+            return None
+        return new["px"] * new.get("split_ratio", 1) / old["px"] - 1
 
     def top(d):
         ranked = sorted((r["rank"], t) for t, r in hist[d].items()
@@ -585,23 +624,28 @@ def track_vs_bench(hist, bench="QQQ", top_n=5):
         return [t for _, t in ranked[:top_n]] if len(ranked) >= top_n else None
 
     held, period, sv, bv = [], None, 1.0, 1.0
+    first_c_trade = None
     for prev, cur in zip(days, days[1:]):
         if held:                                   # 보유 중이면 하루 수익률 반영
-            rets = [px(cur, t) / px(prev, t) - 1 for t in held
-                    if px(cur, t) and px(prev, t)]
+            rets = [r for t in held if (r := daily_return(prev, cur, t)) is not None]
             if rets:
                 sv *= 1 + sum(rets) / len(rets)
-        b0, b1 = px(prev, bench), px(cur, bench)
-        if b0 and b1:
-            bv *= b1 / b0
-        if period_of(cur) != period or not held:   # 교체일이거나 아직 편입 전
+        bench_return = daily_return(prev, cur, bench)
+        if bench_return is not None:
+            bv *= 1 + bench_return
+        benchmark = hist[cur].get(bench)
+        signal = benchmark.get("strategy_c_date") if isinstance(benchmark, dict) else None
+        current_period = period_of(signal or cur)
+        if not held or current_period > period:
             picked = top(cur)
             if picked:
-                held, period = picked, period_of(cur)
+                held, period = picked, current_period
+                if signal and not first_c_trade:
+                    first_c_trade = cur
     return {"start": days[0], "days": len(days), "rebal_day": REBAL_DAY,
             "strategy_pct": rnd((sv - 1) * 100, 2),
             "bench": bench, "bench_pct": rnd((bv - 1) * 100, 2),
-            "holding": held}
+            "holding": held, **({"first_c_trade": first_c_trade} if first_c_trade else {})}
 
 
 def close_return(frame, start, end):
@@ -898,6 +942,7 @@ def fetch_stock(session, ticker, name, theme, pit, quote=None):
         "mom_score": (rnd(0.5 * mom12_1 + 0.5 * ma200_dist, 1)
                       if (mom12_1 is not None and ma200_dist is not None) else None),
         "price": rnd(price, 2),
+        "_daily_splits": splits_of(hd),
         "quote": quote or {"source": "Yahoo Finance", "fetched_at":
                             datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")},
         "quote_status": "ok",
@@ -954,6 +999,7 @@ def main():
     pit = load_pit()
     print(f"원본 재무(point-in-time): {len(pit)}종목 ({cfg['pit']})")
     stocks, failed = [], []
+    split_events = {}
     for i, (ticker, name, theme) in enumerate(watchlist):
         try:
             quote = None
@@ -962,6 +1008,7 @@ def main():
                     raise NamuhError(namuh_error)
                 quote = namuh.quote(ticker, is_etf=theme == "지수 ETF")
             s = fetch_stock(session, ticker, name, theme, pit, quote=quote)
+            split_events[ticker] = s.pop("_daily_splits", [])
             stocks.append(s)
             print(f"  [{i+1:2d}/{len(watchlist)}] {ticker:9s} {s['price']:>11,.2f}  "
                   f"3축 {s['grow_score']:+d}/{s['val_score']:+d}/{s['fin_score']:+d}")
@@ -990,6 +1037,19 @@ def main():
     market.setdefault("regime", "판단 불가")
     market["panic"] = bool(market.get("vix") and market["vix"] >= 30)
 
+    signal_date = None
+    if mkt == "us":
+        if failed:
+            raise NamuhError("미국 종목 일부 누락으로 전략 C 갱신 보류")
+        try:
+            with open(OUT_PATH, encoding="utf-8") as f:
+                prior = json.load(f)
+        except FileNotFoundError:
+            prior = {}
+        market["strategy_c"] = apply_strategy(stocks, prior)
+        signal_date = market["strategy_c"]["as_of"]
+        print("미국 전략 C 기준일", signal_date)
+
     # 모멘텀 횡단면 순위 (1위가 가장 강함) — 지수 ETF는 제외
     ranked = sorted([x for x in stocks if x.get("mom_score") is not None
                      and x["theme"] != "지수 ETF"],
@@ -998,6 +1058,8 @@ def main():
     for i, x in enumerate(ranked):
         r = i + 1
         x["mom_rank"] = r
+        if signal_date:
+            x["mom_score"] = round(x["mom_score"], 6)
         x["mom_total"] = total
         # 백테스트 검증 구간: 상위 5종목 보유 · 월 1회 교체
         x["mom_band"] = "상위 5" if r <= 5 else ("6~15위" if r <= 15 else "16위↓")
@@ -1014,7 +1076,7 @@ def main():
         "updated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "updated_at_kst": (now + timedelta(hours=9)).strftime("%Y-%m-%d %H:%M"),
         "source": ("NAMUH PLUG + yfinance + DART" if use_namuh else
-                   "yfinance + CNN Fear & Greed" if cfg["fear_greed"] else "yfinance"),
+                   "NAMUH PLUG + yfinance + CNN Fear & Greed" if cfg["fear_greed"] else "yfinance"),
         "market": market,
         "stocks": stocks,
         "failed_tickers": failed,
@@ -1032,6 +1094,8 @@ def main():
     past_key = None
     today_key = now.strftime("%Y-%m-%d")
     has_rank = [d for d, v in hist.items() if d != today_key
+                and (not signal_date or isinstance(v.get("QQQ"), dict)
+                     and v["QQQ"].get("strategy_c_date"))
                 and any(isinstance(r, dict) and r.get("rank") for r in v.values())]
     if has_rank:
         target = (now - timedelta(days=30)).strftime("%Y-%m-%d")
@@ -1045,7 +1109,7 @@ def main():
             s["prev_rank"] = prev
 
     if not (use_namuh and failed):
-        hist = save_history(hist, stocks)
+        hist = save_history(hist, stocks, split_events, signal_date)
     else:
         print("나무/분석 일부 실패: 이전 종목을 유지하고 오늘 성과 기록은 추가하지 않습니다.")
     print(f"지표 히스토리: {len(hist)}일 누적 ({os.path.basename(HIST_PATH)})")

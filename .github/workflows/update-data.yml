@@ -20,6 +20,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/fetch_data.py'
+      - 'scripts/strategy_c.py'
       - 'scripts/test_track_benchmarks.py'
       - 'scripts/namuh_quotes.py'
       - 'scripts/test_namuh_quotes.py'
@@ -98,6 +99,10 @@ jobs:
         run: python scripts/test_track_benchmarks.py
 
       - name: Fetch data (US)
+        env:
+          NAMUH_APP_KEY: ${{ secrets.NAMUH_APP_KEY }}
+          NAMUH_APP_SECRET: ${{ secrets.NAMUH_APP_SECRET }}
+          NAMUH_TOKEN_CACHE: ${{ runner.temp }}/namuh/token.enc
         run: python scripts/fetch_data.py us
 
       - name: Fetch data (KR)

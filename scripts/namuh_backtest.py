@@ -1,14 +1,12 @@
 """나무 미국 정규장 종가로 22일 신호를 계산하고 다음 거래일 종가에 매매한다."""
 import pandas as pd
 
-WEIGHTS = {"C": [.25, .15, .25, .20, .15], "C-2": [.40, .25, .20, .10, .05]}
+from strategy_c import WEIGHTS, factors, percentile_score
 
 
 def signals(prices):
     stocks = prices.drop(columns="QQQ")
-    features = [stocks.shift(21) / stocks.shift(252) - 1,
-                stocks / stocks.rolling(200).mean() - 1]
-    features.extend(stocks.pct_change(n, fill_method=None) for n in (63, 21, 10))
+    features = factors(stocks)
     dates = prices.index
     candidates = dates[(dates.year >= 2006) & (dates.day >= 22)]
     trades = {}
@@ -19,10 +17,9 @@ def signals(prices):
         frame = pd.concat([f.loc[day] for f in features], axis=1).dropna()
         if len(frame) < 10:
             continue
-        ranks = (frame.rank() - 1) / (len(frame) - 1)
         scores = {"A": frame.iloc[:, :2].mean(axis=1)}
-        for name, weights in WEIGHTS.items():
-            scores[name] = ranks.mul(weights).sum(axis=1)
+        for name in WEIGHTS:
+            scores[name] = percentile_score(frame, name)
         trades[dates[index + 1]] = {key: list(score.nlargest(5).index)
                                     for key, score in scores.items()}
     return trades
