@@ -1,22 +1,15 @@
-import requests, re
-import yfinance as yf
-from fetch_data import make_session
-for url in [
- 'https://fchart.stock.naver.com/sise.nhn?symbol=KPI200&timeframe=day&count=10000&requestType=0',
- 'https://fchart.stock.naver.com/sise.nhn?symbol=KOSPI200&timeframe=day&count=10000&requestType=0',
- 'https://api.stock.naver.com/chart/domestic/index/KPI200/day?startDateTime=19900101&endDateTime=20261230',
- 'https://api.stock.naver.com/index/KPI200/chart/day?startDateTime=19900101&endDateTime=20261230',
- 'https://api.finance.naver.com/siseJson.naver?symbol=KPI200&requestType=1&startTime=19900101&endTime=20261230&timeframe=day']:
-    try:
-        r=requests.get(url,timeout=15)
-        items=re.findall(r'<item data="([^"]+)"',r.text)
-        print('INDEX',url[:64],r.status_code,len(items),items[:1],items[-2:])
-        print('DAYS',r.text.strip().replace('\n','')[:98],r.text.strip().replace('\n','')[-81:])
-    except Exception as e:
-        print('FAIL',type(e).__name__)
-for symbol in ['^KS200','KOSPI200.KS']:
-    try:
-        h=yf.Ticker(symbol,session=make_session()).history(period='5y',interval='1d')
-        print('INDEX',symbol,len(h),h.index[0],h.index[-1])
-    except Exception as e:
-        print('INDEX',symbol,type(e).__name__)
+from datetime import date
+import requests
+import pandas as pd
+from ndx_regime import classify,evaluate
+from fetch_data import swing_regime
+r=requests.get('https://api.stock.naver.com/chart/domestic/index/KPI200/day',params={'startDateTime':'19900101','endDateTime':'20261230'},timeout=20)
+r.raise_for_status()
+price=pd.Series({row['localDate']:float(row['closePrice']) for row in r.json()}).sort_index()
+price.index=pd.to_datetime(price.index)
+print('DAYS',len(price),price.index[0],price.index[-1],price.iloc[-1])
+print('INDEX',swing_regime(price.tolist(),price.index.strftime('%Y-%m-%d')))
+states=classify(price)
+for start in ['2007','2010']:
+    row=evaluate(price,states,start,'2026-12-30')[1]
+    print('COVERAGE',start,row['weeks'],row['switches'],row['bull_loss'],row['bear_loss'],row['bull_n'],row['bear_n'])
