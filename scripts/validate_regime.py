@@ -28,19 +28,24 @@ import sys
 import yfinance as yf
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from strategy_c import completed_day
+from fetch_data import kospi200_history
 from fetch_data import MARKETS as LIVE_MARKETS, WATCHLIST, WATCHLIST_KR, closes_of, make_session
 
 FWD = 63          # 3개월 (거래일)
 MA = 200
 MARKETS = {
     "us": {"index": LIVE_MARKETS["us"]["trend"], "watchlist": WATCHLIST, "start": "1990"},
-    "kr": {"index": "^KS11", "watchlist": WATCHLIST_KR, "start": "1996"},
+    "kr": {"index": LIVE_MARKETS["kr"]["trend"], "watchlist": WATCHLIST_KR, "start": "1996"},
 }
 
 
 def load(session, symbols):
     px = {}
     for s in symbols:
+        if s == "KPI200":
+            px[s] = kospi200_history(completed_day("kr"))
+            continue
         h = yf.Ticker(s, session=session).history(period="max", interval="1d",
                                                   auto_adjust=True)
         c = closes_of(h)

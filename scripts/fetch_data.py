@@ -4,7 +4,7 @@
 yfinance로 워치리스트 50종목의 시세·1년 주가·재무·마진·컨센서스와
 시장지표(^VIX, ^NDX 52주 낙폭·국면, CNN Fear & Greed)를 수집해
 data.json으로 저장한다. QQQ 포함 51개 티커 중 지수 ETF는 순위에서 제외한다.
-인자 us|kr로 시장을 고른다. 한국은 WATCHLIST_KR·^KS11·data_kr.json을 쓴다(MARKETS 표).
+인자 us|kr로 시장을 고른다. 한국은 WATCHLIST_KR·KPI200·data_kr.json을 쓴다(MARKETS 표).
 
 매매 판단은 모멘텀 횡단면 순위(모멘텀 + 200일선 이격도)를 기준으로 한다.
 모멘텀 = 최근 1개월을 제외한 12개월 수익률(12-1 모멘텀, 단기 반전 효과 제거).
@@ -32,7 +32,7 @@ import requests as std_requests
 import yfinance as yf
 from curl_cffi import requests as curl_requests
 from namuh_quotes import NamuhClient, NamuhError
-from strategy_c import apply_strategy
+from strategy_c import apply_strategy, completed_day
 
 # ---------------------------------------------------------------- watchlist
 # 두 시장 모두 "지수 시가총액 상위 50"을 기계적으로 뽑는다 (index_top_watchlist.py가 매주 점검).
@@ -156,8 +156,8 @@ MARKETS = {
            "idx": [],
            "fear_greed": True, "pit": "sec_pit.json", "live_quote": True,
            "currency": "$", "out": "data.json", "hist": "history.json"},
-    "kr": {"watchlist": WATCHLIST_KR, "bench": "069500.KS", "trend": "^KS11",
-           "idx": [("kospi", "^KS11"), ("kosdaq", "^KQ11"), ("usdkrw", "KRW=X")],
+    "kr": {"watchlist": WATCHLIST_KR, "bench": "069500.KS", "trend": "KPI200",
+           "idx": [("kosdaq", "^KQ11"), ("usdkrw", "KRW=X")],
            "fear_greed": False, "pit": "dart_pit.json", "live_quote": False,
            "currency": "₩", "out": "data_kr.json", "hist": "history_kr.json"},
 }
@@ -367,6 +367,26 @@ def swing_regime(closes, dates, th=20):
             "regime_dd": rnd((closes[-1] / peak - 1) * 100, 1)}
 
 
+def kospi200_history(end):
+    """네이버 증권 코스피200 일봉. ETF 시세와 별도로 지수 종가를 수집한다."""
+    response = std_requests.get(
+        "https://api.stock.naver.com/chart/domestic/index/KPI200/day",
+        params={"startDateTime": "19900101", "endDateTime": end.strftime("%Y%m%d")},
+        timeout=20)
+    response.raise_for_status()
+    prices = {}
+    for row in response.json():
+        day = datetime.strptime(row["localDate"], "%Y%m%d").date()
+        close = float(row["closePrice"])
+        if not math.isfinite(close) or close <= 0:
+            raise ValueError("코스피200 종가 오류")
+        if day <= end:
+            prices[day.isoformat()] = close
+    if len(prices) < 252 or (end - datetime.fromisoformat(max(prices)).date()).days > 7:
+        raise ValueError("코스피200 이력 부족 또는 갱신 지연")
+    return prices
+
+
 def fetch_market(session, cfg):
     """시장 지표. 지수 구성과 추세 기준 종목은 시장별 설정을 따른다.
 
@@ -383,34 +403,29 @@ def fetch_market(session, cfg):
     for key, sym in cfg["idx"]:
         out[key] = rnd(retry(lambda: last_close(sym)), 2 if key == "usdkrw" else 0)
 
-    dd = above_ma200 = None
-    try:
+    if cfg["trend"] == "KPI200":
+        prices = retry(lambda: kospi200_history(completed_day("kr")))
+        if not prices:
+            raise RuntimeError("코스피200 지수 갱신 실패")
+        dates = sorted(prices)
+        closes = [prices[day] for day in dates]
+        out["kospi200"] = rnd(closes[-1], 2)
+    else:
         h = yf.Ticker(cfg["trend"], session=session).history(period="max", interval="1d")
-        if cfg["trend"] == "^NDX":
-            # 일봉이 확정되기 전 장중 일시적인 국면 전환 방지.
-            now = datetime.now(ZoneInfo("America/New_York"))
-            if now.hour < 16:
-                h = h[h.index.date < now.date()]
+        now = datetime.now(ZoneInfo("America/New_York"))
+        if now.hour < 16:
+            h = h[h.index.date < now.date()]
         closes = closes_of(h)
         dates = [d.strftime("%Y-%m-%d") for d, v in zip(h.index, h["Close"]) if v == v]
-        if cfg["trend"] == "^NDX":
-            if len(closes) < 252:
-                raise ValueError("나스닥100 지수 이력 부족")
-            out.update(ndx=rnd(closes[-1], 2), trend_date=dates[-1])
-        if closes:
-            cur = closes[-1]
-            yr = closes[-252:]
-            dd = (cur / max(yr) - 1) * 100
-            if len(closes) >= 200:
-                above_ma200 = cur > sum(closes[-200:]) / 200
-                out["spy_golden"] = (sum(closes[-50:]) / 50) > (sum(closes[-200:]) / 200)
-            out.update(swing_regime(closes, dates))
-    except Exception as e:
-        print(f"  ! {cfg['trend']} 수집 실패: {e}")
-    if cfg["trend"] == "^NDX" and not out.get("regime"):
-        raise RuntimeError("나스닥100 지수 갱신 실패")
-    out["spy_dd_52w"] = rnd(dd, 1)
-    out["spy_ma200_above"] = above_ma200
+        if len(closes) < 252:
+            raise RuntimeError("나스닥100 지수 이력 부족")
+        out["ndx"] = rnd(closes[-1], 2)
+    out["trend_date"] = dates[-1]
+    ma200 = sum(closes[-200:]) / 200
+    out["spy_golden"] = sum(closes[-50:]) / 50 > ma200
+    out["spy_ma200_above"] = closes[-1] > ma200
+    out["spy_dd_52w"] = rnd((closes[-1] / max(closes[-252:]) - 1) * 100, 1)
+    out.update(swing_regime(closes, dates))
 
     if cfg["fear_greed"]:
         fg = fetch_fear_greed()
@@ -505,7 +520,7 @@ def save_history(hist, stocks, events=None, signal_date=None):
                    "px": s.get("price"),                      # 사후 수익률 계산용
                    "gs": s.get("grow_score"), "vs": s.get("val_score"),
                    "fs": s.get("fin_score"), "raw": score_inputs(d) or None}
-            if signal_date and s["ticker"] == "QQQ":
+            if signal_date and s["theme"] == "지수 ETF":
                 rec["strategy_c_date"] = signal_date
             if any(v is not None for v in rec.values()):
                 snap[s["ticker"]] = rec
@@ -976,15 +991,13 @@ def main():
     # 한국은 나무 시세 우선. 실패하면 이전 종목 전체를 보존해 가격/지표가 섞이지 않게 한다.
     use_namuh = mkt == "kr" and bool(os.environ.get("NAMUH_APP_KEY") or
                                    os.environ.get("NAMUH_APP_SECRET"))
-    previous, previous_at = {}, None
-    if use_namuh:
-        try:
-            with open(OUT_PATH, encoding="utf-8") as f:
-                old = json.load(f)
-            previous = {s["ticker"]: s for s in old["stocks"]}
-            previous_at = old.get("updated_at")
-        except (OSError, ValueError, KeyError):
-            pass
+    try:
+        with open(OUT_PATH, encoding="utf-8") as f:
+            old = json.load(f)
+    except (OSError, ValueError):
+        old = {}
+    previous = {s["ticker"]: s for s in old.get("stocks", [])}
+    previous_at = old.get("updated_at")
     namuh, namuh_error = None, None
     if use_namuh:
         try:
@@ -1043,18 +1056,20 @@ def main():
     market.setdefault("regime", "판단 불가")
     market["panic"] = bool(market.get("vix") and market["vix"] >= 30)
 
-    signal_date = None
-    if mkt == "us":
-        if failed:
-            raise NamuhError("미국 종목 일부 누락으로 전략 C 갱신 보류")
-        try:
-            with open(OUT_PATH, encoding="utf-8") as f:
-                prior = json.load(f)
-        except FileNotFoundError:
-            prior = {}
-        market["strategy_c"] = apply_strategy(stocks, prior)
-        signal_date = market["strategy_c"]["as_of"]
-        print("미국 전략 C 기준일", signal_date)
+    if failed and mkt == "us":
+        raise NamuhError("미국 종목 일부 누락으로 전략 C 갱신 보류")
+    if failed and use_namuh:
+        # 일부 종목만 새 기준으로 계산되면 순위 비교가 불가능하다.
+        for stock in stocks:
+            prior = previous.get(stock["ticker"], {})
+            stock["mom_score"] = prior.get("mom_score")
+            stock["momentum_c"] = prior.get("momentum_c")
+        if old.get("market", {}).get("strategy_c"):
+            market["strategy_c"] = old["market"]["strategy_c"]
+    else:
+        market["strategy_c"] = apply_strategy(stocks, old, client=namuh, market=mkt)
+    signal_date = market.get("strategy_c", {}).get("as_of")
+    print(f"{mkt} 전략 C 기준일", signal_date)
 
     # 모멘텀 횡단면 순위 (1위가 가장 강함) — 지수 ETF는 제외
     ranked = sorted([x for x in stocks if x.get("mom_score") is not None
@@ -1081,7 +1096,7 @@ def main():
     payload = {
         "updated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "updated_at_kst": (now + timedelta(hours=9)).strftime("%Y-%m-%d %H:%M"),
-        "source": ("NAMUH PLUG + yfinance + DART" if use_namuh else
+        "source": ("NAMUH PLUG + NAVER Finance + yfinance + DART" if use_namuh else
                    "NAMUH PLUG + yfinance + CNN Fear & Greed" if cfg["fear_greed"] else "yfinance"),
         "market": market,
         "stocks": stocks,
@@ -1100,8 +1115,8 @@ def main():
     past_key = None
     today_key = now.strftime("%Y-%m-%d")
     has_rank = [d for d, v in hist.items() if d != today_key
-                and (not signal_date or isinstance(v.get("QQQ"), dict)
-                     and v["QQQ"].get("strategy_c_date"))
+                and (not signal_date or isinstance(v.get(cfg["bench"]), dict)
+                     and v[cfg["bench"]].get("strategy_c_date"))
                 and any(isinstance(r, dict) and r.get("rank") for r in v.values())]
     if has_rank:
         target = (now - timedelta(days=30)).strftime("%Y-%m-%d")

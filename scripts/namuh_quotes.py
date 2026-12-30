@@ -131,10 +131,27 @@ class NamuhClient:
             "count": str(count), "maxavg": "000", "gubun": "3",
             "xtick": "0001", "today_cls": "0", "market_cls": "1",
         }
+        return self._daily("/gbstock/quote/v1/period", inputs, (ticker, "USA" + ticker),
+                           "trade_date", "close_prc", end)
+
+    def kr_daily(self, ticker, end, count=300):
+        """KRX 정규장 일봉. 종목 거래정지일은 거래소의 기준가 기록을 포함한다."""
+        code = ticker.split(".")[0]
+        if len(code) != 6 or not code.isdigit():
+            raise NamuhError("국내 종목코드 형식 오류")
+        inputs = {
+            "market_cd": "KRX", "iem_cd": code, "edate": end.strftime("%Y%m%d"),
+            "array_cnt": str(count), "maxavg": "000", "gubun": "1",
+            "view_main_yn": "Y", "today_cls_code": "0", "fake_tick": "0",
+        }
+        return self._daily("/krstock/quote/v1/period", inputs, (code,),
+                           "bsop_date", "stck_prpr", end)
+
+    def _daily(self, path, inputs, codes, date_key, price_key, end):
         for delay in (0.8, 3, 10, 30):
             time.sleep(delay)
             try:
-                data = self._request("/gbstock/quote/v1/period", inputs)
+                data = self._request(path, inputs)
                 break
             except NamuhError as exc:
                 if str(exc) != "시세 HTTP 429" or delay == 30:
@@ -145,8 +162,8 @@ class NamuhClient:
         if isinstance(summary, dict):
             summary = [summary]
         for row in summary:
-            if not isinstance(row, dict) or str(row.get("iem_cd", "")).strip() not in (ticker, "USA" + ticker):
-                raise NamuhError("미국 종목코드 불일치")
+            if not isinstance(row, dict) or str(row.get("iem_cd", "")).strip() not in codes:
+                raise NamuhError("일봉 종목코드 불일치")
         rows = data.get("Output_1")
         if not isinstance(rows, list) or not rows:
             if str(data.get("rsp_cd")) == "13578" or "13578" in str(data.get("rsp_msg")):
@@ -155,8 +172,8 @@ class NamuhClient:
         closes = {}
         for row in rows:
             try:
-                day = datetime.strptime(str(row["trade_date"]).strip(), "%Y%m%d").date()
-                price = number(row["close_prc"])
+                day = datetime.strptime(str(row[date_key]).strip(), "%Y%m%d").date()
+                price = number(row[price_key])
             except (KeyError, TypeError, ValueError):
                 raise NamuhError("일봉 필드 형식 오류") from None
             if not price or price < 0 or day > end or closes.get(day, price) != price:

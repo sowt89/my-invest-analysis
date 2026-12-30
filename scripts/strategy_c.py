@@ -1,4 +1,4 @@
-"""미국 전략 C. 정규장 일봉 기준으로 동일 거래일의 관심종목을 비교한다."""
+"""미국·한국 전략 C. 정규장 일봉 기준으로 동일 거래일의 관심종목을 비교한다."""
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -36,14 +36,25 @@ def calculate(prices):
             for ticker, row in eligible.iterrows()}
 
 
-def apply_strategy(stocks, previous, client=None, end=None):
-    if end is None:
-        end = datetime.now(ZoneInfo("America/New_York")).date() - timedelta(days=1)
-    if client is None:
-        client = NamuhClient.from_env()
-    calendar = client.us_daily("QQQ", end)
-    if len(calendar) < 253 or (end - max(calendar)).days > 5:
-        raise NamuhError("QQQ 거래일 확인 실패")
+def completed_day(market):
+    if market == "kr":
+        now = datetime.now(ZoneInfo("Asia/Seoul"))
+        # 정규장 마감 후 일봉 집계 시간을 둔다.
+        if (now.hour, now.minute) >= (15, 35):
+            return now.date()
+    else:
+        now = datetime.now(ZoneInfo("America/New_York"))
+    return now.date() - timedelta(days=1)
+
+
+def apply_strategy(stocks, previous, client=None, end=None, market="us"):
+    end = end or completed_day(market)
+    client = client or NamuhClient.from_env()
+    daily = client.kr_daily if market == "kr" else client.us_daily
+    benchmark = next(s["ticker"] for s in stocks if s["theme"] == "지수 ETF")
+    calendar = daily(benchmark, end)
+    if len(calendar) < 253 or (end - max(calendar)).days > 7:
+        raise NamuhError(f"{benchmark} 거래일 확인 실패")
     days = sorted(calendar)[-253:]
     as_of = days[-1].isoformat()
     tickers = [s["ticker"] for s in stocks if s["theme"] != "지수 ETF"]
@@ -55,7 +66,7 @@ def apply_strategy(stocks, previous, client=None, end=None):
     else:
         series = {}
         for ticker in tickers:
-            bars = client.us_daily(ticker, days[-1])
+            bars = daily(ticker, days[-1])
             if not bars or max(bars) != days[-1]:
                 raise NamuhError(f"{ticker} 최신 일봉 누락")
             if min(bars) <= days[0] and not bars.keys() >= set(days):
@@ -63,6 +74,8 @@ def apply_strategy(stocks, previous, client=None, end=None):
             series[ticker] = bars
         results = calculate(pd.DataFrame(series, index=days))
     for stock in stocks:
+        for field in ("mom_rank", "mom_band", "mom_total", "prev_rank"):
+            stock.pop(field, None)
         result = results.get(stock["ticker"])
         stock["momentum_c"] = result
         stock["mom_score"] = result["score"] if result else None
