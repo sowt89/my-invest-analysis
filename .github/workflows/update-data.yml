@@ -54,7 +54,7 @@ jobs:
           path: ${{ runner.temp }}/namuh/token.enc
           key: namuh-token-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: namuh-token-v1-
-      - run: python -u scripts/namuh_history.py
+      - run: python -u scripts/check_kr.py
         env:
           NAMUH_APP_KEY: ${{ secrets.NAMUH_APP_KEY }}
           NAMUH_APP_SECRET: ${{ secrets.NAMUH_APP_SECRET }}
