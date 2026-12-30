@@ -329,16 +329,11 @@ svg text{font-family:inherit}
   </table>
 
   <h3>1. 모멘텀 순위</h3>
-  <p><b>미국 · 전략 C</b>는 나무증권 정규장 종가를 사용합니다. 관심종목 안에서 다섯 지표의 순위를 각각 0~100점으로 환산하고 아래 비중으로 합산합니다. 동점은 평균 순위를 사용합니다.</p>
+  <p><b>미국·한국 전략 C</b>는 나무증권 정규장 종가를 사용합니다. 관심종목 안에서 다섯 지표의 순위를 각각 0~100점으로 환산하고 아래 비중으로 합산합니다. 동점은 평균 순위를 사용합니다.</p>
   <table><thead><tr><th>지표</th><th>거래일 기준</th><th class="num">비중</th></tr></thead>
     <tbody id="strategy-weights"></tbody>
   </table>
   <p>최근 253거래일의 가격이 필요한 전략입니다. 지수 ETF와 이력이 부족한 종목은 순위에서 제외합니다. 장중 현재가가 바뀌어도 순위는 다음 정규장 종가가 반영될 때 갱신됩니다.</p>
-  <p><b>한국</b>은 아래 두 지표를 반반씩 더해 순위를 매깁니다.</p>
-  <table><colgroup><col class="c-ind"><col></colgroup>
-    <tr><td>모멘텀</td><td>최근 1개월 제외 1년 수익률<span class="sub">단기 되돌림 노이즈 제거 · 학계 표준 12-1 방식</span></td></tr>
-    <tr><td>200일선 이격도</td><td>(현재가 ÷ 200일 평균 − 1) × 100<span class="sub">추세 생존 여부</span></td></tr>
-  </table>
   <table><colgroup><col class="c-ind"><col></colgroup>
     <tr><td>1~5위</td><td>상위 5 <span class="sub">보유 대상</span></td></tr>
     <tr><td>6~15위</td><td>6~15위 <span class="sub">상위 5 근접</span></td></tr>
@@ -354,14 +349,14 @@ svg text{font-family:inherit}
   <h3>2. 전략 vs 지수 기록</h3>
   <p>백테스트가 아니라 <b>오늘부터 쌓는 실제 기록</b>입니다. 매일 상위 5종목의 주가를 저장해 균등보유 수익률을 계산하고, 같은 기간 지수와 비교합니다. 비교 대상은 미국 QQQ·QLD, 한국 KODEX 200입니다. QLD는 같은 기록 기간의 실제 일별 종가로 계산하며 QQQ 수익률의 단순 2배를 사용하지 않습니다. QLD의 분할 조정 종가 수익률에는 분배금 재투자를 포함하지 않으며, 전략·QQQ의 수집 시점 가격과 측정 시각이 다릅니다.</p>
   <table><colgroup><col class="c-ind"><col></colgroup>
-    <tr><td>교체 시점</td><td>매달 22일 기준<span class="sub">미국 전략 C는 22일 이후 첫 거래일(22일 포함) 종가가 반영된 기록에서 교체</span></td></tr>
+    <tr><td>교체 시점</td><td>매달 22일 기준<span class="sub">두 시장 모두 22일 이후 첫 거래일(22일 포함) 종가가 반영된 기록에서 교체</span></td></tr>
     <tr><td>미반영</td><td>거래비용 · 세금 · 환율</td></tr>
     <tr><td>판단 가능 시점</td><td>최소 1년 이상 누적 후</td></tr>
   </table>
   <p style="font-size:.78rem;color:var(--ink3)">관심종목 백테스트는 오늘의 승자 목록으로 과거를 돌리는 셈이라 싣지 않습니다. 이 기록이 편향 없는 유일한 성과 자료입니다.</p>
 
   <h3>3. 시장 국면</h3>
-  <p>지수가 <b>직전 고점에서 20% 빠지면 하락장</b>, <b>직전 저점에서 20% 오르면 상승장</b>으로 봅니다. 학계에서 쓰는 Lunde-Timmermann(2004)의 20% 기준을, 미래를 쓰지 않고 오늘 시점에서 계산할 수 있게 옮긴 것입니다. 기준 지수는 미국 나스닥100 · 한국 KOSPI입니다.</p>
+  <p>지수가 <b>직전 고점에서 20% 빠지면 하락장</b>, <b>직전 저점에서 20% 오르면 상승장</b>으로 봅니다. 학계에서 쓰는 Lunde-Timmermann(2004)의 20% 기준을, 미래를 쓰지 않고 오늘 시점에서 계산할 수 있게 옮긴 것입니다. 기준 지수는 미국 나스닥100 · 한국 코스피200입니다.</p>
   <p><b>나스닥100 · 국면별 3개월 뒤 손실 비율</b></p>
   <table>
     <thead><tr><th>판정 기준</th><th class="num">상승장</th><th class="num">하락장</th><th class="num">전환</th></tr></thead>
@@ -375,7 +370,7 @@ svg text{font-family:inherit}
   </table>
   <p style="font-size:.78rem;color:var(--ink3)">1990년~2026년 12월 28일 · 매주 마지막 종가와 63거래일 뒤 종가를 비교한 1,917개 표본입니다. 전환은 일별로 집계했습니다. 3개월 평가 구간은 서로 겹칩니다.</p>
   <p>20% 기준의 하락장과 상승장 손실률 차이는 전체 기간 +13.6%p, 2010년 이후 −2.5%p입니다. 국면은 추세를 설명하는 지표이며 전략 C의 매수 순위에 영향을 주지 않습니다.</p>
-  <p style="font-size:.78rem;color:var(--ink3)">한국 KOSPI 1996~2026(1,537표본)에서 20% 규칙을 적용했습니다(상승장 38% · 하락장 47% · 전환 34회).</p>
+  <p style="font-size:.78rem;color:var(--ink3)">한국 코스피200은 2007년부터 2026년 12월 30일까지 주간 표본 1,029개를 비교했습니다. 20% 반전 기준에서 63거래일 뒤 손실 비율은 상승장 39.3%, 하락장 41.9%였습니다. 일별 전환은 21회였습니다.</p>
   <p><b>200일선 · 골든크로스 · 시장 폭</b>은 국면 판정에서 빼고 보조 지표로만 표시합니다. <b>시장 폭</b> = 워치리스트에서 자기 200일선 위에 있는 종목 비중.<br>
      <b>VIX 30↑</b>는 미국 시장의 변동성 경고입니다.</p>
 
@@ -431,7 +426,7 @@ svg text{font-family:inherit}
   FWD PER(예상 실적 기준)은 참고로만 표시하고 점수에는 쓰지 않습니다. 컨센서스의 과거값을 구할 수 없어 3년 평균을 만들 수 없기 때문입니다.</p>
 
   <h3>5. 근거</h3>
-  <p><b>학계에서 검증된 규칙</b> · "최근 1개월을 뺀 12개월 수익률"로 고르는 방식은 Jegadeesh·Titman(1993) 이후 여러 나라·시기에서 반복 확인된 현상입니다. 미국 전략 C는 여기에 200일선 이격도와 최근 3개월·1개월·2주 수익률을 함께 반영합니다.</p>
+  <p><b>학계에서 검증된 규칙</b> · "최근 1개월을 뺀 12개월 수익률"로 고르는 방식은 Jegadeesh·Titman(1993) 이후 여러 나라·시기에서 반복 확인된 현상입니다. 두 시장 모두 여기에 200일선 이격도와 최근 3개월·1개월·2주 수익률을 함께 반영합니다.</p>
   <p><b>관심종목 백테스트는 싣지 않습니다</b> · 지금 목록은 지난 수십 년간 가장 성장한 회사들이라, 고정해서 과거로 돌리면 어떤 규칙이든 좋게 나옵니다. 매 시점의 실제 상위 50으로 돌리는 올바른 백테스트는 상장폐지 종목의 과거 주가가 없어 만들 수 없습니다. 편향 없는 자료는 2번 항목의 전략 vs 지수 기록뿐입니다.</p>
   <p style="margin:14px 0 2px"><b>생존 편향 없는 유니버스로 확인한 것</b> · 상장폐지되지 않는 자산군 ETF 15개(섹터·소형주·해외·채권·금·리츠, 1998~2004년 상장)로 기존 두 지표 전략을 시험했습니다. <code>validate_no_survivorship.py</code>로 재현.</p>
   <table><colgroup><col><col style="width:24%"><col style="width:22%"></colgroup>
@@ -440,7 +435,7 @@ svg text{font-family:inherit}
     <tr><td>균등보유 (15개 전체)</td><td class="num">8.4배</td><td class="num">8.7%</td></tr>
     <tr><td>무작위 5 (대조군)</td><td class="num">8.6배</td><td class="num">8.9%</td></tr>
   </table>
-  <p style="font-size:.78rem;color:var(--ink3)">균등보유 대비 1.56배(연 2%p) 우위. 무작위 5개가 균등보유와 같다는 점은 집중이 아니라 선택 규칙이 작동했다는 뜻입니다. 이 수치는 미국 전략 C 전환 전의 연구 결과입니다.</p>
+  <p style="font-size:.78rem;color:var(--ink3)">균등보유 대비 1.56배(연 2%p) 우위. 무작위 5개가 균등보유와 같다는 점은 집중이 아니라 선택 규칙이 작동했다는 뜻입니다. 이 수치는 전략 C 전환 전의 연구 결과입니다.</p>
   <p style="font-size:.78rem;color:var(--ink3)">버린 방식: 역발상 점수 매수 · 점수 악화 시 매도 · 200일선 이탈 매도 · 신호 대기 적립 · 가중치 최적화 · 테마별 규칙</p>
 
   <h3>6. 한계</h3>
@@ -458,6 +453,8 @@ svg text{font-family:inherit}
   <h3>7. 데이터</h3>
   <table><colgroup><col><col style="width:34%"></colgroup>
     <tr><th>출처</th><th class="num">갱신</th></tr>
+    <tr><td>나무증권<span class="sub">양국 전략 C 정규장 일봉 · 한국 현재가</span></td><td class="num">종가 기준 순위</td></tr>
+    <tr><td>네이버 증권<span class="sub">코스피200 국면 · 이동평균 · 낙폭</span></td><td class="num">종가 기준</td></tr>
     <tr><td>Yahoo Finance<span class="sub">시세 · 재무 · 실적 · 컨센서스</span></td><td class="num">장중 30분</td></tr>
     <tr><td>CNN Fear &amp; Greed<span class="sub">시장 심리</span></td><td class="num">장중 30분</td></tr>
     <tr><td>Finnhub<span class="sub">실시간 현재가 · 미국만</span></td><td class="num">장중 90초</td></tr>
@@ -691,7 +688,7 @@ function renderBoard(){
   const strategy=MARKET.strategyC;
   document.getElementById('board-title').textContent=strategy?'전략 C · 매수 후보 5종목':'이번 달 매수 종목';
   document.getElementById('board-desc').textContent=strategy
-    ? `나무증권 · ${strategy.as_of} 미국 정규장 종가 기준`
+    ? `나무증권 · ${strategy.as_of} ${MARKET.mkt==='kr'?'한국':'미국'} 정규장 종가 기준`
     : '모멘텀 상위 5종목과 현재 시장 국면';
   renderInsiders();
   /* 지수 ETF(QQQ)는 참고용이라 관심종목 수에서 뺀다 */
@@ -729,14 +726,16 @@ function renderBoard(){
 
   /* 시장 국면 카드 */
   /* 국면은 지수 고점·저점 대비 20% 반전으로 가른다 */
-  const rg=MARKET.mkt==='us' && !MARKET.ndx ? null : MARKET.regime, rgc=rg==='상승장'?'#4c8f3a':rg==='하락장'?'#c4472e':'#b58612';
+  const indexClose=MARKET.mkt==='kr'?MARKET.kospi200:MARKET.ndx;
+  const rg=indexClose?MARKET.regime:null;
+  const rgc=rg==='상승장'?'#4c8f3a':rg==='하락장'?'#c4472e':'#b58612';
   const chk=(ok,txt)=>`<div class="mrow"><span class="k">${txt}</span><span class="v" style="color:${ok==null?'var(--ink3)':ok?'#4c8f3a':'#c4472e'}">${ok==null?'—':ok?'긍정':'부정'}</span></div>`;
   document.getElementById('regime-box').innerHTML = rg
     ? `<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:8px">
          <span style="font-size:1.5rem;font-weight:800;color:${rgc}">${rg}</span>
          ${MARKET.panic?'<span class="gap-tag over" style="background:#f5ecd2;color:#b58612">VIX 30↑ 패닉</span>':''}
        </div>
-       <div class="mrow"><span class="k">${MARKET.mkt==='kr'?'KOSPI':'나스닥100'} 이 국면 고점 대비 <span style="color:var(--ink3);font-weight:400">(52주 고점과 다름)</span></span><span class="v" style="color:${MARKET.regimeDd<=-10?'#c4472e':MARKET.regimeDd<=-5?'#b58612':'#4c8f3a'}">${MARKET.regimeDd!=null?fmt(MARKET.regimeDd)+'%':'—'}</span></div>
+       <div class="mrow"><span class="k">${MARKET.mkt==='kr'?'코스피200':'나스닥100'} 이 국면 고점 대비 <span style="color:var(--ink3);font-weight:400">(52주 고점과 다름)</span></span><span class="v" style="color:${MARKET.regimeDd<=-10?'#c4472e':MARKET.regimeDd<=-5?'#b58612':'#4c8f3a'}">${MARKET.regimeDd!=null?fmt(MARKET.regimeDd)+'%':'—'}</span></div>
        <div class="mrow"><span class="k">이 국면 시작</span><span class="v">${MARKET.regimeSince||'—'}</span></div>
        ${chk(MARKET.trendAbove,'200일선 위 <span style="color:var(--ink3);font-weight:400">(보조)</span>')}
        ${chk(MARKET.golden,'골든크로스 (50 &gt; 200일선) <span style="color:var(--ink3);font-weight:400">(보조)</span>')}
@@ -745,28 +744,28 @@ function renderBoard(){
          (()=>{const kr=MARKET.mkt==='kr';
            const bull=rg==='상승장';
            const trend=bull?'직전 저점에서 20% 이상 반등한 뒤 이어지는 구간':'직전 고점에서 20% 이상 하락한 뒤 이어지는 구간';
-           if(kr)return `${trend}<br>이후 3개월 지수 손실확률 ${bull?'38':'47'}% (KOSPI 30년)`;
-           const full=bull?'29.1':'42.7', recent=bull?'25.6':'23.1';
-           return `${trend}<br>나스닥100 · ${MARKET.trendDate} 종가 ${fmt(MARKET.ndx,2)}<br>이 국면에서 63거래일 뒤 손실 비율<br>1990년 이후 ${full}% · 2010년 이후 ${recent}% (2026년 12월 검증)`
+           const full=kr?(bull?'39.3':'41.9'):(bull?'29.1':'42.7');
+           const recent=kr?(bull?'41.7':'37.9'):(bull?'25.6':'23.1');
+           return `${trend}<br>${kr?'코스피200':'나스닥100'} · ${MARKET.trendDate} 종가 ${fmt(indexClose,2)}<br>이 국면에서 63거래일 뒤 손실 비율<br>${kr?'2007':'1990'}년 이후 ${full}% · 2010년 이후 ${recent}% (2026년 12월 검증)`
          })()}</p>`
     : '<span style="font-size:.83rem;color:var(--ink2)">국면 데이터 없음 (샘플 데이터 표시 중)</span>';
 
   renderTrack();
   const top3=STOCKS.filter(s=>s.mr&&s.mr<=3).sort((a,b)=>a.mr-b.mr);
   document.getElementById('today-summary').innerHTML=
-    `<b style="color:#f0efeb">${MARKET.regime||'—'}</b> · ${MARKET.mkt==='kr'?'KOSPI':'나스닥100'} 52주 고점 대비 ${fmt(MARKET.spy52)}%<br>
+    `<b style="color:#f0efeb">${MARKET.regime||'—'}</b> · ${MARKET.mkt==='kr'?'코스피200':'나스닥100'} 52주 고점 대비 ${fmt(MARKET.spy52)}%<br>
      ${MARKET.mkt==='kr'?'':`VIX ${fmt(MARKET.vix,2)} · Fear &amp; Greed ${fmt(MARKET.fg,0)} (${MARKET.fgLabel||'—'})<br>`}
      ${top3.length?`모멘텀 상위 — ${top3.map(symMain).join(' · ')}`:''}`;
   /* 값만 표시 — 역발상 가감점은 예측력이 음수로 확인돼 제거했다 */
   /* 시장별 지표 — 한국은 변동성지수·공포탐욕 지수가 없어 환율로 대체한다 */
   const kr=MARKET.mkt==='kr';
   const M = kr
-    ? [['KOSPI 52주 낙폭',fmt(MARKET.spy52)+'%'],['KOSPI',fmt(MARKET.kospi,0)],
+    ? [['코스피200 52주 낙폭',fmt(MARKET.spy52)+'%'],['코스피200',fmt(MARKET.kospi200,2)],
        ['KOSDAQ',fmt(MARKET.kosdaq,0)],['원/달러',fmt(MARKET.usdkrw,2)]]
     : [['나스닥100',fmt(MARKET.ndx,2)],['나스닥100 52주 낙폭',fmt(MARKET.spy52)+'%'],['VIX',fmt(MARKET.vix,2)],
        ['Fear & Greed',fmt(MARKET.fg,0)]];
   if(MARKET.trendAbove!=null)
-    M.push([(kr?'KOSPI':'나스닥100')+' 200일선',MARKET.trendAbove?'위 · 상승':'아래 · 하락']);
+    M.push([(kr?'코스피200':'나스닥100')+' 200일선',MARKET.trendAbove?'위 · 상승':'아래 · 하락']);
   const bt=STOCKS.find(s=>s.th==='지수 ETF');
   document.getElementById('market-rows').innerHTML=
     M.map(([k,v])=>`<div class="mrow"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')
@@ -796,6 +795,10 @@ function renderTrack(){
   card.style.display='';
   /* 벤치마크는 티커로 저장되므로 화면에는 이름으로 (한국 종목코드는 이름 구실을 못 한다) */
   const bn=(STOCKS.find(x=>x.t===t.bench)||{}).n||t.bench;
+  const holdings=(t.holding||[]).map(ticker=>{
+    const stock=STOCKS.find(s=>s.t===ticker);
+    return stock?symMain(stock):ticker;
+  });
   document.getElementById('track-title').textContent=MKT==='us'?'모멘텀 상위 5 · QQQ · QLD':`전략 vs ${bn} · 실제 기록`;
   const diff=t.strategy_pct-t.bench_pct, qld=t.qld;
   const hasQld=MKT==='us'&&qld&&Number.isFinite(qld.pct);
@@ -809,7 +812,7 @@ function renderTrack(){
       <span class="v" style="color:${col(diff)}">${diff>=0?'+':''}${fmt(diff,2)}%p</span></div>
      ${hasQld?`<div class="mrow"><span class="k">전략 − QLD</span><span class="v" style="color:${col(t.strategy_pct-qld.pct)}">${t.strategy_pct-qld.pct>=0?'+':''}${fmt(t.strategy_pct-qld.pct,2)}%p</span></div>`:''}
      <p style="font-size:.72rem;color:var(--ink3);line-height:1.5;margin-top:9px">
-       ${MARKET.strategyC?`<b>현재 추적 종목</b> · ${t.holding.join(' · ')}<br>
+       ${MARKET.strategyC?`<b>현재 추적 종목</b> · ${holdings.join(' · ')}<br>
        ${t.first_c_trade?`${t.first_c_trade}부터 전략 C 적용 · 이전 전략 성과 포함`:'이번 달은 기존 전략 보유분을 추적합니다. 다음 교체일부터 전략 C를 적용합니다.'}<br>`:''}
        ${t.start} 기록 시작 · ${t.days}일 경과 · 매달 ${t.rebal_day||22}일 교체 기준<br>
        ${t.days<250?'<b>표본이 적어 판단 근거로 쓸 수 없습니다.</b> 최소 1년 이상 쌓여야 의미가 생깁니다.':''}
@@ -946,7 +949,7 @@ function renderDetail(){
 
   <div class="d-card"><div class="d-h">시장 환경</div>
     ${MARKET.mkt==='kr'
-      ? kr('KOSPI',fmt(MARKET.kospi,0),undefined)+kr('KOSDAQ',fmt(MARKET.kosdaq,0),undefined)
+      ? kr('코스피200',fmt(MARKET.kospi200,2),undefined)+kr('KOSDAQ',fmt(MARKET.kosdaq,0),undefined)
         +kr('원/달러',fmt(MARKET.usdkrw,2),undefined)
       : kr('나스닥100',fmt(MARKET.ndx,2),undefined)
         +kr('VIX',fmt(MARKET.vix,2)+' · '+(MARKET.vix>=24?'경계':MARKET.vix<=14?'안정':'보통'),undefined)
@@ -1074,7 +1077,7 @@ function applyLiveData(D){
   THEMES=[...new Set(STOCKS.map(s=>s.th))];
   const m=D.market;
   MARKET={strategyC:m.strategy_c,compareDate:D.compare_date,spy52:m.spy_dd_52w,vix:m.vix,fg:m.fear_greed,fgLabel:m.fg_label,
-    ndx:m.ndx,trendDate:m.trend_date,kospi:m.kospi,kosdaq:m.kosdaq,usdkrw:m.usdkrw,mkt:m.market||'us',liveQuote:m.live_quote,trendAbove:m.spy_ma200_above,regime:m.regime,regimeSince:m.regime_since,regimeDd:m.regime_dd,track:m.track,breadth:m.breadth_pct,golden:m.spy_golden,panic:m.panic,topTheme:m.top5_theme,topThemeN:m.top5_theme_count};
+    ndx:m.ndx,trendDate:m.trend_date,kospi200:m.kospi200,kosdaq:m.kosdaq,usdkrw:m.usdkrw,mkt:m.market||'us',liveQuote:m.live_quote,trendAbove:m.spy_ma200_above,regime:m.regime,regimeSince:m.regime_since,regimeDd:m.regime_dd,track:m.track,breadth:m.breadth_pct,golden:m.spy_golden,panic:m.panic,topTheme:m.top5_theme,topThemeN:m.top5_theme_count};
   META={updated:D.updated_at_kst,updatedUtc:D.updated_at,live:true,namuh:D.namuh};
   if(!STOCKS.some(x=>x.t===curTicker))curTicker=STOCKS[0].t;
 }
@@ -1095,7 +1098,7 @@ function updateStatus(){
     el.textContent=t;
     note.innerHTML=`※ ${MARKET.strategyC?'전략 C · 최근 1개월 제외 1년 25% · 200일선 이격도 15% · 3개월 25% · 1개월 20% · 2주 15%':'모멘텀 = 최근 1개월 제외 1년 수익률 + 200일선 이격도 (반반)'}<br>
       ※ 구간 = 모멘텀 순위 묶음 (매매 지시 아님) · 지수 ETF 제외<br>
-      ※ ${META.namuh?'한국 현재가: 나무 KRX · 과거 주가/시장지수: Yahoo · 재무: DART · 일부 배수는 근사값':`yfinance ${META.updated} KST 갱신${canLive&&finnKey()?' · Finnhub 실시간 시세':''}`}`;
+      ※ ${META.namuh?'한국 현재가·전략 C 일봉은 나무 KRX, 코스피200은 네이버 증권, 재무는 DART 기준입니다.':`yfinance ${META.updated} KST 갱신${canLive&&finnKey()?' · Finnhub 실시간 시세':''}`}`;
   }else{
     el.textContent='⚠ 실데이터 로드 실패 — 내장 샘플 데이터 표시 중';
     note.textContent='※ 샘플 데이터 · 실데이터 로드 실패';

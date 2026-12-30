@@ -1,7 +1,9 @@
 """QLD 종가 비교: 기간 경계와 누락 자료를 네트워크 없이 검증."""
 import unittest
 import pandas as pd
-from strategy_c import calculate, percentile_score
+from unittest.mock import Mock, patch
+from strategy_c import apply_strategy, calculate, percentile_score
+from fetch_data import MARKETS, fetch_market
 from fetch_data import close_return, record_splits, track_vs_bench
 
 
@@ -10,6 +12,26 @@ def frame(dates, prices):
 
 
 class BenchmarkTests(unittest.TestCase):
+    def test_kospi200_is_separate_from_kr_stock_ranking(self):
+        days = pd.bdate_range("2025-01-02", periods=253).date
+        index = {d.isoformat(): 100 for d in days}
+        index[days[-1].isoformat()] = 80
+        config = dict(MARKETS["kr"], idx=[])
+        with patch("fetch_data.kospi200_history", return_value=index):
+            market = fetch_market(None, config)
+        self.assertEqual((market["kospi200"], market["regime"]), (80, "하락장"))
+        client = Mock()
+        client.kr_daily.side_effect = [
+            {d: 100 + i * rate for i, d in enumerate(days)}
+            for rate in range(6)]
+        stocks = [{"ticker": "069500.KS", "theme": "지수 ETF"}]
+        stocks.extend({"ticker": f"{i:06d}.KS", "theme": "산업"} for i in range(5))
+        meta = apply_strategy(stocks, {}, client, days[-1], "kr")
+        self.assertEqual(meta["as_of"], days[-1].isoformat())
+        self.assertIsNone(stocks[0]["mom_score"])
+        self.assertEqual(stocks[-1]["mom_score"], 100)
+        client.us_daily.assert_not_called()
+
     def test_c_percentiles_and_short_history(self):
         # Two equally ranked peers share the average percentile.
         inputs = pd.DataFrame([[1, 1, 2, 1, 3], [1, 2, 3, 2, 2], [3, 3, 1, 3, 1]])

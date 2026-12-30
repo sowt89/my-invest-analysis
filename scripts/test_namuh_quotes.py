@@ -60,6 +60,22 @@ class NamuhTests(unittest.TestCase):
         self.assertEqual(calls[2].kwargs["json"], {"Input_0": {"iem_cd": "069500"}})
         self.assertFalse(calls[1].kwargs["allow_redirects"])
 
+    def test_kr_regular_session_history(self):
+        session = Mock()
+        data = {"Output_0": {"iem_cd": "005930"},
+                "Output_1": [{"bsop_date": "20261229", "stck_prpr": "181,100"}]}
+        session.post.side_effect = [token(), response(data), response(data)]
+        client = NamuhClient("k", "s", session=session)
+        end = date(2026, 12, 29)
+        self.assertEqual(client.kr_daily("005930.KS", end), {end: 181100})
+        request = session.post.call_args
+        self.assertTrue(request.args[0].endswith("/krstock/quote/v1/period"))
+        fields = request.kwargs["json"]["Input_0"]
+        self.assertEqual((fields["market_cd"], fields["iem_cd"], fields["view_main_yn"],
+                          fields["edate"], fields["gubun"]), ("KRX", "005930", "Y", "20261229", "1"))
+        with self.assertRaises(NamuhError):
+            client.kr_daily("000660.KS", end)
+
     def test_us_daily(self):
         session = Mock()
         data = {"Output_0": [{"iem_cd": "AAPL"}],
